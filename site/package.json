@@ -1,0 +1,19 @@
+{
+  "name": "site-cours-inspe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
+    "lucide": "^1.96.0"
+  }
+}

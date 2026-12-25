@@ -1,0 +1,12 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Cours de maths 1er degré - Inspé
+  structure:
+    - type: space
+      key: multiplication
+      title: La multiplication
+      path: multiplication
+      default: true
+      content:
+        directory: ./multiplication
+        language: fr

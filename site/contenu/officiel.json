@@ -1,0 +1,131 @@
+{
+  "miseAJour": "23 décembre 2026",
+  "programmes": [
+    {
+      "titre": "Cycle 1, premiers outils mathématiques",
+      "url": "https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf",
+      "parution": "BO n° 41 du 31 octobre 2024",
+      "parutionUrl": "https://www.education.gouv.fr/bo/2024/Hebdo41/MENE2415135A",
+      "application": "Rentrée 2025"
+    },
+    {
+      "titre": "Cycle 2, mathématiques",
+      "url": "https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf",
+      "parution": "BO n° 41 du 31 octobre 2024",
+      "parutionUrl": "https://www.education.gouv.fr/bo/2024/Hebdo41/MENE2415135A",
+      "application": "Rentrée 2025"
+    },
+    {
+      "titre": "Cycle 3, mathématiques",
+      "url": "https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf",
+      "parution": "BO n° 16 du 17 avril 2025",
+      "parutionUrl": "https://education.gouv.fr/bo/2025/Hebdo16/MENE2504620A",
+      "application": "CM1 et 6e : rentrée 2025 ; CM2 : rentrée 2026"
+    }
+  ],
+  "calendrier": {
+    "titre": "Calendrier de tous les nouveaux programmes (juillet 2026)",
+    "url": "https://eduscol.education.gouv.fr/sites/default/files/document/calendriernouveauxprogrammes-129025.pdf"
+  },
+  "rubriques": [
+    {
+      "rubrique": "Livrets d’accompagnement, maternelle",
+      "cartes": [
+        {
+          "titre": "Avant 4 ans",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathavant4ans-111939.pdf",
+          "image": "livret-avant-4-ans.png"
+        },
+        {
+          "titre": "À partir de 4 ans",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathapartirde4anspdf-112368.pdf",
+          "image": "livret-4-ans.png"
+        },
+        {
+          "titre": "À partir de 5 ans",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathapartirde5anspdf-123112.pdf",
+          "image": "livret-5-ans.png"
+        }
+      ]
+    },
+    {
+      "rubrique": "Livrets d’accompagnement, cycle 2",
+      "cartes": [
+        {
+          "titre": "CP",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathcppdf-111984.pdf",
+          "image": "livret-cp.png"
+        },
+        {
+          "titre": "CE1",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathce1pdf-116325.pdf",
+          "image": "livret-ce1.png"
+        },
+        {
+          "titre": "CE2",
+          "detail": "Paru en 2025",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementmathce2pdf-122974.pdf",
+          "image": "livret-ce2.png"
+        }
+      ]
+    },
+    {
+      "rubrique": "Livrets d’accompagnement, cycle 3",
+      "cartes": [
+        {
+          "titre": "CM1",
+          "detail": "Paru en 2026",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmathematiquescm1-129268.pdf",
+          "image": "livret-cm1.png"
+        },
+        {
+          "titre": "CM2",
+          "detail": "Paru en 2026",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2026-livret-accompagnement-mathematiques-cm2-128556.pdf",
+          "image": "livret-cm2.png"
+        },
+        {
+          "titre": "6e",
+          "detail": "Paru en 2026",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf",
+          "image": "livret-6e.png"
+        }
+      ]
+    },
+    {
+      "rubrique": "Guides fondamentaux",
+      "cartes": [
+        {
+          "titre": "La construction du nombre à l’école maternelle",
+          "detail": "Août 2023",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-pour-enseigner-la-construction-du-nombre-l-ecole-maternelle-100773.pdf",
+          "image": "guide-maternelle.png"
+        },
+        {
+          "titre": "Les nombres, le calcul et la résolution de problèmes au CP",
+          "detail": "Juin 2021 (nouvelle édition)",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-pour-enseigner-les-nombres-le-calcul-et-la-resolution-de-problemes-au-cp-68664.pdf",
+          "image": "guide-cp.png"
+        },
+        {
+          "titre": "La résolution de problèmes mathématiques au cours moyen",
+          "detail": "Janvier 2022",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-resolution-de-problemes-cours-moyen-90990.pdf",
+          "image": "guide-cours-moyen.png"
+        },
+        {
+          "titre": "La résolution de problèmes mathématiques au collège",
+          "detail": "Décembre 2021",
+          "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-resolution-de-problemes-mathematiques-au-college-73914.pdf",
+          "image": "guide-college.png"
+        }
+      ],
+      "note": "Ils sont antérieurs aux programmes actuels."
+    }
+  ]
+}

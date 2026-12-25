@@ -1,0 +1,62 @@
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "multiplication/.gitbook/assets/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: site
+    env:
+      # Tant que ce secret n'existe pas, le site est publié sans zone protégée.
+      ZONE_PROTEGEE: ${{ secrets.JETON_PRIVE != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lire les originaux protégés
+        if: env.ZONE_PROTEGEE == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: arnaud-lierville/cours-inspe-prive
+          token: ${{ secrets.JETON_PRIVE }}
+          path: originaux
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Construire et chiffrer
+        run: npm run build
+        env:
+          DOSSIER_PRIVE: ${{ env.ZONE_PROTEGEE == 'true' && format('{0}/originaux', github.workspace) || '' }}
+          PHRASE_ENSEIGNANT: ${{ secrets.PHRASE_ENSEIGNANT }}
+          PHRASE_ETUDIANTS: ${{ secrets.PHRASE_ETUDIANTS }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+      - id: deploiement
+        uses: actions/deploy-pages@v5
