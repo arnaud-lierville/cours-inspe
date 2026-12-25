@@ -13,8 +13,7 @@ On y trouve :
 
 ## Contenu du dépôt
 
-- `site/` : le code du site et son contenu. Le mode d'emploi est dans [site/README.md](site/README.md).
-- `multiplication/.gitbook/assets/` : les PDF publics et les images, lus par le site. Ne pas déplacer ni supprimer ce dossier.
-- `.github/workflows/site.yml` : la publication. Chaque modification du site ou d'un PDF sur `main` met le site à jour.
+- `site/` : le code du site, avec les pages « Outils » et « Ressources officielles ». Le mode d'emploi est dans [site/README.md](site/README.md).
+- `.github/workflows/site.yml` : la publication.
 
-Les pages `multiplication/*.md` et `gitbook-docs.yaml` viennent de l'ancien site GitBook, fermé en décembre 2026. Elles ne servent plus.
+Les documents des cours ne sont pas ici : ils sont dans un dépôt privé, lu au moment de publier. Les documents publics s'ouvrent depuis le site.

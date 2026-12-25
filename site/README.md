@@ -2,26 +2,25 @@
 
 Application web statique (Vite, TypeScript, CSS), publiée avec GitHub Pages par `.github/workflows/site.yml`.
 
-- `contenu/catalogue.json` : les cours et les documents. Le niveau et le type viennent du nom du PDF.
-- `contenu/ressources-<cours>.md` : les ressources de chaque cours.
-- `contenu/outils.json` et `contenu/officiel.json` : les deux autres pages. Changer `miseAJour` à chaque modification.
-- Les PDF et les images sont lus dans `multiplication/.gitbook/assets/`, l'ancien dossier de GitBook : ne pas le supprimer.
+- Les documents, leur catalogue et les ressources de chaque cours sont dans le dépôt privé `cours-inspe-prive`, lu au moment de publier. Aucun n'est ici.
+- `contenu/outils.json` et `contenu/officiel.json` : les deux autres pages. Changer `miseAJour` à chaque modification. Leurs images sont dans `contenu/images/`.
 
 ## Trois crans
 
-| Cran | Où est l'original | Qui le voit |
+Chaque document porte un `statut` dans `catalogue.json`, au dépôt privé.
+
+| Cran | `statut` | Qui le voit |
 |---|---|---|
-| Public | ce dépôt, `contenu/catalogue.json` | tout le monde |
-| Prêt à publier (`pret`) | dépôt privé `cours-inspe-prive` | phrase de l'aperçu et phrase enseignant |
-| Non public (`prive`) | dépôt privé `cours-inspe-prive` | phrase enseignant |
+| Public | `public` | tout le monde |
+| Prêt à publier | `pret` | phrase de l'aperçu et phrase enseignant |
+| Non public | `prive` | phrase enseignant |
 
+- **Changer un statut** : modifier `statut` dans le catalogue, pousser le dépôt privé, puis relancer « Publier le site » dans Actions. Aucun fichier ne change de place.
+- Un corrigé ou un document PROF public demande aussi `"publicationDemandee": true`.
+- Un cours devient visible de tous avec son premier document public. Son `rappel` s'affiche avant ; il n'est jamais publié en clair.
 - La page « Statuts » (vue enseignant) prépare une commande à coller dans le projet Claude : `Changer les statuts :`, puis une ligne `- fichier.pdf : statut actuel → nouveau statut` par document. Avant de l'appliquer, vérifier que le statut actuel est toujours le bon.
-- Le `rappel` d'un cours, dans le catalogue privé, s'affiche avant de rendre public un de ses documents. Ne pas le recopier ici.
-- Entre `pret` et `prive` : changer `statut` dans le catalogue privé, puis relancer « Publier le site » dans Actions.
-- Vers public : retirer le document du dépôt privé et pousser, puis ajouter ici le PDF et son entrée, sans `statut`. Un cours passe dans ce catalogue avec son premier document public, et `ressources-<cours>.md` avec lui. Une carte mentale emporte son `image`.
-- Retirer du public : copier le PDF (et son `image`) au dépôt privé et pousser, puis ôter l'entrée ici. Supprimer aussi le PDF de `.gitbook/assets` ; il reste lisible dans l'historique de ce dépôt.
 
-La construction s'arrête si un PDF manque, si un nom ne suit pas `NIVEAU-TYPE-Titre.pdf`, si un document est dans les deux catalogues, ou si un corrigé ou un document PROF est public sans `"publicationDemandee": true`.
+La publication s'arrête, et le site en ligne reste comme il est, si le dépôt privé n'a pas pu être lu, si un PDF ou une image manque, si un nom ne suit pas `NIVEAU-TYPE-Titre.pdf`, si un document est présent deux fois, ou si aucun document n'est public.
 
 ## Chiffrement
 
@@ -29,10 +28,14 @@ GitHub chiffre les documents des deux derniers crans à la publication (AES-256-
 
 Trois secrets, à saisir dans Settings, Secrets and variables, Actions : `JETON_PRIVE` (jeton limité au dépôt privé, « Contents » en lecture), `PHRASE_ENSEIGNANT` et `PHRASE_ETUDIANTS` (l'aperçu), de 20 caractères au moins. Pour changer une phrase : modifier le secret, puis relancer « Publier le site ».
 
+`JETON_PRIVE` expire : sans lui, le site reste en ligne mais ne se met plus à jour. Pour le renouveler, régénérer le jeton dans GitHub (Settings, Developer settings, Fine-grained tokens), coller la nouvelle valeur dans le secret, puis relancer « Publier le site ».
+
 Le nombre et la taille des fichiers chiffrés restent visibles, pas leurs titres. Ne jamais écrire ici le titre d'un document protégé : ce dépôt et ses journaux sont publics.
 
 ## Travailler en local
 
+`DOSSIER_PRIVE` indique une copie du dépôt privé. La construction demande aussi `PHRASE_ENSEIGNANT` et `PHRASE_ETUDIANTS` : des phrases d'essai suffisent.
+
     npm ci
-    npm run dev
-    npm run build
+    DOSSIER_PRIVE=../../cours-inspe-prive npm run dev
+    DOSSIER_PRIVE=../../cours-inspe-prive npm run build

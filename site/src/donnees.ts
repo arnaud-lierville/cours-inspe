@@ -72,11 +72,6 @@ export const niveauDe = (d: Document) => d.fichier.split("-")[0] as Niveau;
 export const typeDe = (d: Document) => d.fichier.split("-")[1] as TypeDoc;
 export const adressePdf = (d: Document) => `documents/${d.fichier}`;
 
-const textes = import.meta.glob<string>("../contenu/ressources-*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-export const ressourcesDe = (id: string) => textes[`../contenu/ressources-${id}.md`] ?? ressourcesPrivees[id] ?? "";
+export const ressourcesDe = (id: string) => catalogue.ressources[id] ?? ressourcesPrivees[id] ?? "";
 
 composer();

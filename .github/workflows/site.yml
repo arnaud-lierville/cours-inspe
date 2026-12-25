@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "multiplication/.gitbook/assets/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
@@ -27,21 +26,25 @@ jobs:
     defaults:
       run:
         working-directory: site
-    env:
-      # Tant que ce secret n'existe pas, le site est publié sans zone protégée.
-      ZONE_PROTEGEE: ${{ secrets.JETON_PRIVE != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Lire les originaux protégés
-        if: env.ZONE_PROTEGEE == 'true'
+      # Tous les documents viennent du dépôt privé. Sans lui, la publication s'arrête
+      # ici et le site en ligne reste comme il est.
+      - name: Lire les documents dans le dépôt privé
+        id: documents
         uses: actions/checkout@v7
         with:
           repository: arnaud-lierville/cours-inspe-prive
-          token: ${{ secrets.JETON_PRIVE }}
+          token: ${{ secrets.JETON_PRIVE || 'absent' }}
           path: originaux
           persist-credentials: false
+      - name: Expliquer l'échec
+        if: failure() && steps.documents.outcome == 'failure'
+        working-directory: .
+        run: |
+          echo "::error title=Dépôt privé illisible::Le secret JETON_PRIVE manque ou a expiré. Le renouveler (voir site/README.md), puis relancer « Publier le site ». Le site en ligne n'a pas changé."
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -51,7 +54,7 @@ jobs:
       - name: Construire et chiffrer
         run: npm run build
         env:
-          DOSSIER_PRIVE: ${{ env.ZONE_PROTEGEE == 'true' && format('{0}/originaux', github.workspace) || '' }}
+          DOSSIER_PRIVE: ${{ github.workspace }}/originaux
           PHRASE_ENSEIGNANT: ${{ secrets.PHRASE_ENSEIGNANT }}
           PHRASE_ETUDIANTS: ${{ secrets.PHRASE_ETUDIANTS }}
       - uses: actions/configure-pages@v6

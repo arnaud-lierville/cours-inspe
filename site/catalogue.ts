@@ -1,13 +1,12 @@
 /**
- * Greffon Vite : assemble le site à partir des catalogues.
+ * Greffon Vite : assemble le site à partir du dépôt privé (DOSSIER_PRIVE).
  *
- * - contenu/catalogue.json : documents publics, copiés tels quels.
- * - DOSSIER_PRIVE/catalogue.json, s'il est fourni : documents « pret » ou « prive »,
- *   publiés seulement chiffrés. PHRASE_ENSEIGNANT ouvre tout, PHRASE_ETUDIANTS
- *   (l'aperçu) ouvre ce qui est prêt à publier.
+ * catalogue.json y donne le statut de chaque document : « public » est copié tel quel,
+ * « pret » et « prive » sont publiés seulement chiffrés. PHRASE_ENSEIGNANT ouvre tout,
+ * PHRASE_ETUDIANTS (l'aperçu) ouvre ce qui est prêt à publier.
  *
- * Les journaux de publication sont publics : une erreur sur un document protégé
- * donne son rang, jamais son nom.
+ * Les journaux de publication sont publics : une erreur sur un document donne son rang,
+ * jamais son nom.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -26,45 +25,88 @@ import {
   type FichierAcces,
   type Ouverture,
 } from "./src/chiffrement.ts";
-import type { Acces, CataloguePrive, Cours, Document, Statut } from "./src/types";
+import type { Acces, Catalogue, CataloguePrive, Cours, Document, Statut } from "./src/types";
 
-type DocumentSource = Omit<Document, "octets" | "statut"> & {
+type DocumentSource = Omit<Document, "octets" | "chiffre"> & {
   /** À mettre à true seulement quand Arnaud demande de publier ce corrigé ou ce document PROF. */
   publicationDemandee?: boolean;
 };
-type DocumentPrive = Omit<Document, "octets" | "chiffre">;
+interface Source {
+  cours: Cours[];
+  documents: DocumentSource[];
+}
 
-const ICI = import.meta.dirname;
-const FICHIERS = resolve(ICI, "../multiplication/.gitbook/assets");
-const CONTENU = resolve(ICI, "contenu");
+const CONTENU = resolve(import.meta.dirname, "contenu");
 const NOM = /^(L1|M1)-(CM|CR|ED|SC|TD|TP|DOC|PROF)-[A-Za-z0-9-]+\.pdf$/;
+const STATUTS: Statut[] = ["public", "pret", "prive"];
 const LONGUEUR_PHRASE = 20;
 
 const lire = (chemin: string) => JSON.parse(readFileSync(chemin, "utf8"));
 const octets = (chemin: string) => new Uint8Array(readFileSync(chemin));
 
-function chargerCatalogue(): { cours: Cours[]; documents: Document[] } {
-  const source: { cours: Cours[]; documents: DocumentSource[] } = lire(resolve(CONTENU, "catalogue.json"));
+/** Le dépôt privé, ou une erreur : sans lui, rien ne doit être publié. */
+function trouverOriginaux(): string {
+  const dossier = process.env.DOSSIER_PRIVE;
+  if (!dossier) throw new Error("DOSSIER_PRIVE absent : indiquer le dossier du dépôt privé des documents");
+  if (!existsSync(resolve(dossier, "catalogue.json")))
+    throw new Error("DOSSIER_PRIVE ne contient pas catalogue.json : le dépôt privé n'a pas été lu");
+  return resolve(dossier);
+}
+
+function chargerSource(dossier: string): Source {
+  const source: Source = lire(resolve(dossier, "catalogue.json"));
   const idsCours = new Set(source.cours.map((c) => c.id));
   const vus = new Set<string>();
 
-  const documents = source.documents.map(({ publicationDemandee, ...doc }): Document => {
+  source.documents.forEach((d, i) => {
     const refuser = (raison: string): never => {
-      throw new Error(`Catalogue, ${doc.fichier} : ${raison}`);
+      throw new Error(`Document n° ${i + 1} du catalogue : ${raison}`);
     };
-    if (!NOM.test(doc.fichier)) refuser("nom attendu : NIVEAU-TYPE-Titre.pdf");
-    if (!idsCours.has(doc.cours)) refuser(`cours inconnu « ${doc.cours} »`);
-    if (vus.has(doc.fichier)) refuser("présent deux fois");
-    if (/-corrige|-PROF-/i.test(doc.fichier) && !publicationDemandee)
-      refuser("corrigé ou document maître, publication non demandée");
-    const chemin = resolve(FICHIERS, doc.fichier);
-    if (!existsSync(chemin)) refuser("PDF introuvable");
-    vus.add(doc.fichier);
-    return { ...doc, statut: "public", octets: statSync(chemin).size };
+    if (!NOM.test(d.fichier)) refuser("nom attendu : NIVEAU-TYPE-Titre.pdf");
+    if (!idsCours.has(d.cours)) refuser("cours inconnu");
+    if (vus.has(d.fichier)) refuser("présent deux fois");
+    if (!STATUTS.includes(d.statut)) refuser("statut attendu : public, pret ou prive");
+    if (d.statut === "public" && /-corrige|-PROF-/i.test(d.fichier) && !d.publicationDemandee)
+      refuser("corrigé ou document maître public, publication non demandée");
+    if (d.image && !existsSync(resolve(dossier, "images", d.image))) refuser("image introuvable");
+    if (!existsSync(resolve(dossier, "documents", d.fichier))) refuser("PDF introuvable");
+    vus.add(d.fichier);
   });
+  if (!source.documents.some((d) => d.statut === "public"))
+    throw new Error("Aucun document public dans le catalogue : le site serait vide");
+  return source;
+}
 
-  const cours = source.cours.filter((c) => documents.some((d) => d.cours === c.id));
-  return { cours, documents };
+/** Un cours suit le plus ouvert de ses documents. */
+function statutCours(source: Source, id: string): Statut {
+  const siens = source.documents.filter((d) => d.cours === id).map((d) => d.statut);
+  return STATUTS.find((s) => siens.includes(s)) ?? "prive";
+}
+
+/** Les cours et les ressources d'un cran. */
+function coursDuCran(dossier: string, source: Source, statut: Statut) {
+  const cours = source.cours.filter((c) => statutCours(source, c.id) === statut);
+  const ressources: Record<string, string> = {};
+  for (const { id } of cours) {
+    const chemin = resolve(dossier, "contenu", `ressources-${id}.md`);
+    if (existsSync(chemin)) ressources[id] = readFileSync(chemin, "utf8");
+  }
+  return { cours, ressources };
+}
+
+/** Ce qui part en clair sur le site. */
+function cataloguePublic(dossier: string, source: Source): Omit<Catalogue, "protege"> {
+  const { cours, ressources } = coursDuCran(dossier, source, "public");
+  return {
+    cours: cours.map(({ rappel, ...c }) => c),
+    ressources,
+    documents: source.documents
+      .filter((d) => d.statut === "public")
+      .map(({ publicationDemandee, ...d }) => ({
+        ...d,
+        octets: statSync(resolve(dossier, "documents", d.fichier)).size,
+      })),
+  };
 }
 
 function phrase(nom: string): string {
@@ -74,35 +116,13 @@ function phrase(nom: string): string {
   return p;
 }
 
-/** Chiffre la zone protégée. Rend les fichiers à publier dans prive/. */
-async function chiffrerPrives(dossier: string): Promise<Map<string, Uint8Array>> {
+/** Chiffre les documents « pret » et « prive ». Rend les fichiers à publier dans prive/. */
+async function chiffrerPrives(dossier: string, source: Source): Promise<Map<string, Uint8Array>> {
   const phrases: Record<Acces, string> = {
     enseignant: phrase("PHRASE_ENSEIGNANT"),
     apercu: phrase("PHRASE_ETUDIANTS"),
   };
   if (phrases.enseignant === phrases.apercu) throw new Error("Les deux phrases doivent être différentes");
-
-  const publics = chargerCatalogue();
-  const source: { cours: Cours[]; documents: DocumentPrive[] } = lire(resolve(dossier, "catalogue.json"));
-  const publies = new Set(publics.cours.map((c) => c.id));
-  const connus = new Set([...publies, ...source.cours.map((c) => c.id)]);
-  const vus = new Set(publics.documents.map((d) => d.fichier));
-
-  source.cours.forEach((c, i) => {
-    if (publies.has(c.id)) throw new Error(`Cours protégé n° ${i + 1} : déjà publié`);
-  });
-  source.documents.forEach((d, i) => {
-    const refuser = (raison: string): never => {
-      throw new Error(`Document protégé n° ${i + 1} : ${raison}`);
-    };
-    if (!NOM.test(d.fichier)) refuser("nom attendu : NIVEAU-TYPE-Titre.pdf");
-    if (!connus.has(d.cours)) refuser("cours inconnu");
-    if (vus.has(d.fichier)) refuser("présent deux fois, ou déjà public");
-    if (d.statut !== "pret" && d.statut !== "prive") refuser("statut attendu : pret ou prive");
-    if (d.image && !existsSync(resolve(dossier, "images", d.image))) refuser("image introuvable");
-    if (!existsSync(resolve(dossier, "documents", d.fichier))) refuser("PDF introuvable");
-    vus.add(d.fichier);
-  });
 
   const sortie = new Map<string, Uint8Array>();
   const nomAleatoire = () => `${Buffer.from(alea(16)).toString("hex")}.bin`;
@@ -112,19 +132,11 @@ async function chiffrerPrives(dossier: string): Promise<Map<string, Uint8Array>>
     return nom;
   };
 
-  /** Un cours non publié suit le plus ouvert de ses documents. */
-  const statutCours = (c: Cours): Statut =>
-    source.documents.some((d) => d.cours === c.id && d.statut === "pret") ? "pret" : "prive";
-
   const niveau = async (statut: Statut): Promise<Ouverture["niveaux"][number]> => {
     const brute = alea(32);
     const cle = await cleAes(brute);
-    const prive: CataloguePrive = { cours: [], documents: [], ressources: {} };
-    for (const c of source.cours.filter((x) => statutCours(x) === statut)) {
-      prive.cours.push({ ...c, prive: true });
-      const ressources = resolve(dossier, "contenu", `ressources-${c.id}.md`);
-      if (existsSync(ressources)) prive.ressources[c.id] = readFileSync(ressources, "utf8");
-    }
+    const { cours, ressources } = coursDuCran(dossier, source, statut);
+    const prive: CataloguePrive = { cours: cours.map((c) => ({ ...c, prive: true })), documents: [], ressources };
     for (const d of source.documents.filter((x) => x.statut === statut)) {
       const pdf = octets(resolve(dossier, "documents", d.fichier));
       const image = d.image && (await deposer(cle, octets(resolve(dossier, "images", d.image))));
@@ -149,41 +161,48 @@ async function chiffrerPrives(dossier: string): Promise<Map<string, Uint8Array>>
   return sortie;
 }
 
-function imagesUtilisees(documents: Document[]): string[] {
-  const cartes = ["outils.json", "officiel.json"]
+/** Les images des pages « Outils » et « Ressources officielles », dans contenu/images/. */
+function imagesDesPages(): string[] {
+  return ["outils.json", "officiel.json"]
     .flatMap((nom) => lire(resolve(CONTENU, nom)).rubriques)
     .flatMap((r: { cartes: { image: string }[] }) => r.cartes.map((c) => c.image));
-  return [...documents.flatMap((d) => d.image ?? []), ...cartes];
 }
 
 export function catalogue(): Plugin {
   const ID = "virtual:catalogue";
-  const dossierPrive = process.env.DOSSIER_PRIVE ? resolve(process.env.DOSSIER_PRIVE) : null;
+  const dossier = trouverOriginaux();
+  // La zone protégée n'existe que dans le site construit, pas avec « npm run dev ».
   let protege = false;
   return {
     name: "catalogue",
     configResolved(config) {
-      // La zone protégée n'existe que dans le site construit, pas avec « npm run dev ».
-      protege = dossierPrive !== null && config.command === "build";
+      protege = config.command === "build";
     },
     resolveId: (id) => (id === ID ? "\0" + ID : undefined),
     load(id) {
       if (id !== "\0" + ID) return;
-      this.addWatchFile(resolve(CONTENU, "catalogue.json"));
-      return `export default ${JSON.stringify({ ...chargerCatalogue(), protege })}`;
+      this.addWatchFile(resolve(dossier, "catalogue.json"));
+      const contenu: Catalogue = { ...cataloguePublic(dossier, chargerSource(dossier)), protege };
+      return `export default ${JSON.stringify(contenu)}`;
     },
     async generateBundle() {
-      const { documents } = chargerCatalogue();
-      const deposer = (fileName: string, source: Uint8Array) => this.emitFile({ type: "asset", fileName, source });
-      documents.forEach((d) => deposer(`documents/${d.fichier}`, octets(resolve(FICHIERS, d.fichier))));
-      imagesUtilisees(documents).forEach((nom) => deposer(`images/${nom}`, octets(resolve(FICHIERS, nom))));
-      if (protege) for (const [nom, contenu] of await chiffrerPrives(dossierPrive!)) deposer(`prive/${nom}`, contenu);
+      const source = chargerSource(dossier);
+      const deposer = (fileName: string, contenu: Uint8Array) =>
+        this.emitFile({ type: "asset", fileName, source: contenu });
+      for (const d of source.documents.filter((x) => x.statut === "public")) {
+        deposer(`documents/${d.fichier}`, octets(resolve(dossier, "documents", d.fichier)));
+        if (d.image) deposer(`images/${d.image}`, octets(resolve(dossier, "images", d.image)));
+      }
+      for (const nom of imagesDesPages()) deposer(`images/${nom}`, octets(resolve(CONTENU, "images", nom)));
+      for (const [nom, contenu] of await chiffrerPrives(dossier, source)) deposer(`prive/${nom}`, contenu);
     },
     configureServer(serveur) {
       serveur.middlewares.use((req, res, suite) => {
         const m = /^\/(documents|images)\/([^/?]+)/.exec(req.url ?? "");
-        const chemin = m && resolve(FICHIERS, basename(decodeURIComponent(m[2]!)));
-        if (!chemin || !existsSync(chemin)) return suite();
+        if (!m) return suite();
+        const nom = basename(decodeURIComponent(m[2]!));
+        const chemin = [resolve(dossier, m[1]!, nom), resolve(CONTENU, m[1]!, nom)].find((c) => existsSync(c));
+        if (!chemin) return suite();
         res.setHeader("Content-Type", chemin.endsWith(".pdf") ? "application/pdf" : "image/png");
         res.end(readFileSync(chemin));
       });

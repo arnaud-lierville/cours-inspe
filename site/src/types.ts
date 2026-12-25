@@ -14,7 +14,7 @@ export interface Cours {
   sousTitre: string;
   /** Vrai si aucun document du cours n’est public. */
   prive?: boolean;
-  /** Rappelé avant de rendre public un document du cours. Dépôt privé seulement. */
+  /** Rappelé avant de rendre public le premier document du cours. Jamais publié en clair. */
   rappel?: string;
 }
 
@@ -38,6 +38,7 @@ export interface Document {
 export interface Catalogue {
   cours: Cours[];
   documents: Document[];
+  ressources: Record<string, string>;
   /** Vrai si le site publié contient une zone protégée. */
   protege: boolean;
 }
