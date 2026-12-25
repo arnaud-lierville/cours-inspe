@@ -25,7 +25,7 @@ export function afficherVue(outils: HTMLElement, bandeau: HTMLElement): void {
   bandeau.hidden = !enApercu();
   bandeau.innerHTML = enApercu()
     ? `${icone("voir")}<p>Aperçu de ce que verront les étudiants, avec ${ouApercu()}.</p>
-       ${enseignant ? `<button type="button" class="bouton" data-apercu="non">Revenir à ma vue</button>` : ""}`
+       <button type="button" class="bouton" data-apercu="non">Revenir à ma vue</button>`
     : "";
 }
 
@@ -37,7 +37,7 @@ export function installerVerrou(bouton: HTMLButtonElement, surChangement: () => 
 
   const actualiser = () => {
     const ouvert = accesOuvert();
-    const nom = ouvert === "enseignant" ? "Accès enseignant ouvert" : ouvert ? "Aperçu ouvert" : "Accès protégé";
+    const nom = ouvert === "enseignant" ? "Accès enseignant ouvert" : ouvert ? "Accès collègues ouvert" : "Accès protégé";
     bouton.innerHTML = icone(ouvert ? "ouvert" : "verrou");
     bouton.classList.toggle("actif", ouvert !== null);
     bouton.setAttribute("aria-label", nom);
@@ -104,9 +104,9 @@ export function installerVerrou(bouton: HTMLButtonElement, surChangement: () => 
   };
 
   const etatOuvert = () => {
-    fenetre.innerHTML = `${tete(accesOuvert() === "enseignant" ? "Accès enseignant" : "Aperçu")}
+    fenetre.innerHTML = `${tete(accesOuvert() === "enseignant" ? "Accès enseignant" : "Accès collègues")}
       <div class="modale-corps">
-        <p>Vous voyez ${pluriel(documents.length - nombreDe("public"), "document")} de plus que le site public.</p>
+        <p>Vous voyez ${pluriel(documents.length - nombreDe("public"), "document")} de plus que les étudiants.${accesOuvert() === "collegue" ? " Ils portent la mention « Non publié » : merci de ne pas les diffuser." : ""}</p>
         <button type="button" class="bouton plein" id="verrouiller">${icone("verrou")}Verrouiller</button>
       </div>`;
     fenetre.querySelector("#verrouiller")!.addEventListener("click", async () => {

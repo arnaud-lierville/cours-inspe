@@ -10,7 +10,7 @@ export const ITERATIONS = 1_000_000;
 
 type Octets = Uint8Array<ArrayBuffer>;
 
-/** Une phrase ouvre un coffre, qui donne les clés auxquelles elle a droit. */
+/** Une phrase ouvre un coffre, qui dit de quel accès il s'agit et donne les clés. */
 export interface Coffre {
   sel: string;
   contenu: string;
@@ -23,6 +23,8 @@ export interface Ouverture {
   acces: Acces;
   /** Pour chaque cran accessible : la clé et le nom du catalogue chiffré. */
   niveaux: { statut: Statut; cle: string; catalogue: string }[];
+  /** Coffre de l'enseignant seulement : le rappel de chaque cours non publié. */
+  rappels?: Record<string, string>;
 }
 
 export const enBase64 = (o: Uint8Array): string => btoa(Array.from(o, (n) => String.fromCharCode(n)).join(""));

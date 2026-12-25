@@ -1,6 +1,6 @@
 /** Page d'accueil : une carte par cours, rangée par niveau. */
 import { pastilleNonPublie } from "./composants";
-import { NIVEAUX, cours, documents, statutsVisibles } from "./donnees";
+import { NIVEAUX, cours, documents, nonPublieVisible } from "./donnees";
 import { icone } from "./icones";
 import { pluriel, t } from "./texte";
 import type { Cours, Niveau } from "./types";
@@ -14,7 +14,7 @@ function carteCours(c: Cours): string {
     <div class="carte-cours-texte">
       <h3><a href="#/cours/${c.id}">${t(c.titre)}</a></h3>
       <p>${t(c.sousTitre)}</p>
-      <p class="carte-cours-pied">${pluriel(n, "document")}${c.prive && statutsVisibles ? pastilleNonPublie() : ""}${icone("fleche")}</p>
+      <p class="carte-cours-pied">${pluriel(n, "document")}${c.prive && nonPublieVisible ? pastilleNonPublie() : ""}${icone("fleche")}</p>
     </div>
   </li>`;
 }

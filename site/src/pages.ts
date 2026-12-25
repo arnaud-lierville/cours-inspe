@@ -1,4 +1,4 @@
-import { grilleDocuments, grilleVignettes, lienDocument, pastilleStatut } from "./composants";
+import { grilleDocuments, grilleVignettes, lienDocument, repereStatut } from "./composants";
 import { NIVEAUX, STATUTS, TYPES, documents, officiel, outils, ressourcesDe, statutsVisibles, typeDe } from "./donnees";
 import { icone } from "./icones";
 import { lienExterne, markdown, t, url } from "./texte";
@@ -45,7 +45,7 @@ export function pageCours(c: Cours, choix: Statut | null): string {
       carte
         ? `<figure class="carte-mentale">
       ${image ? lienDocument(carte, image, "carte-image") : ""}
-      <figcaption>${lienDocument(carte, `${icone("carte")}Ouvrir la carte mentale à imprimer`, "carte-lien")}${statutsVisibles && carte.statut !== "public" ? pastilleStatut(carte.statut) : ""}</figcaption>
+      <figcaption>${lienDocument(carte, `${icone("carte")}Ouvrir la carte mentale à imprimer`, "carte-lien")}${repereStatut(carte)}</figcaption>
     </figure>`
         : ""
     }

@@ -193,7 +193,7 @@ export function afficherStatuts(main: HTMLElement, choix: Statut | null): void {
     ].filter((a) => typeof a === "string");
     if (
       alertes.length &&
-      !(await confirmer("Passer en public ?", [...alertes, "Un PDF rendu public reste lisible dans l'historique du dépôt."], "Passer en public"))
+      !(await confirmer("Passer en public ?", [...alertes, "Un PDF déjà téléchargé reste chez la personne, même si vous le retirez ensuite."], "Passer en public"))
     ) {
       actualiser();
       return false;

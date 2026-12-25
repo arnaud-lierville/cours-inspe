@@ -21,13 +21,13 @@ const adresses = new Map<string, string>();
 export const accesOuvert = () => acces;
 export const enApercu = () => apercu;
 
-/** Aperçu : les documents publics et ceux prêts à publier, présentés comme aux étudiants. */
+/** Aperçu de l'enseignant : les documents publics et ceux prêts à publier, présentés comme aux étudiants. */
 export function voirApercu(oui: boolean): void {
   apercu = oui;
   const montres = oui ? prives.filter((p) => p.statut === "pret") : prives;
   composer(
     montres.map((p) => p.contenu),
-    !oui,
+    oui ? "etudiant" : acces!,
   );
 }
 
@@ -65,11 +65,12 @@ async function ouvrirAvec(cle: CryptoKey): Promise<boolean> {
         cles.set(d.chiffre!, cleNiveau);
         if (d.image) cles.set(d.image, cleNiveau);
       }
+      for (const c of contenu.cours) c.rappel = ouverture.rappels?.[c.id];
       return { statut: n.statut, contenu };
     }),
   );
   acces = ouverture.acces;
-  voirApercu(acces === "apercu");
+  voirApercu(false);
   return true;
 }
 

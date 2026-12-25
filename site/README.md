@@ -12,12 +12,14 @@ Chaque document porte un `statut` dans `catalogue.json`, au dépôt privé.
 | Cran | `statut` | Qui le voit |
 |---|---|---|
 | Public | `public` | tout le monde |
-| Prêt à publier | `pret` | phrase de l'aperçu et phrase enseignant |
-| Non public | `prive` | phrase enseignant |
+| Prêt à publier | `pret` | phrase des collègues et phrase enseignant |
+| Non public | `prive` | phrase des collègues et phrase enseignant |
+
+Les collègues voient tout, avec « Non publié » sur ce que les étudiants ne voient pas, mais ni les statuts ni la page « Statuts ». « Prêt à publier » se distingue de « non public » dans la vue enseignant : son bouton « Voir comme les étudiants » montre les documents publics et prêts à publier.
 
 - **Changer un statut** : modifier `statut` dans le catalogue, pousser le dépôt privé, puis relancer « Publier le site » dans Actions. Aucun fichier ne change de place.
 - Un corrigé ou un document PROF public demande aussi `"publicationDemandee": true`.
-- Un cours devient visible de tous avec son premier document public. Son `rappel` s'affiche avant ; il n'est jamais publié en clair.
+- Un cours devient visible de tous avec son premier document public. Son `rappel` s'affiche avant ; seule la phrase enseignant le donne à lire.
 - La page « Statuts » (vue enseignant) prépare une commande à coller dans le projet Claude : `Changer les statuts :`, puis une ligne `- fichier.pdf : statut actuel → nouveau statut` par document. Avant de l'appliquer, vérifier que le statut actuel est toujours le bon.
 
 La publication s'arrête, et le site en ligne reste comme il est, si le dépôt privé n'a pas pu être lu, si un PDF ou une image manque, si un nom ne suit pas `NIVEAU-TYPE-Titre.pdf`, si un document est présent deux fois, ou si aucun document n'est public.
@@ -26,7 +28,7 @@ La publication s'arrête, et le site en ligne reste comme il est, si le dépôt 
 
 GitHub chiffre les documents des deux derniers crans à la publication (AES-256-GCM, clés tirées au hasard à chaque fois, clé de chaque phrase dérivée par PBKDF2) et ne met en ligne que des fichiers `prive/<hasard>.bin`.
 
-Trois secrets, à saisir dans Settings, Secrets and variables, Actions : `JETON_PRIVE` (jeton limité au dépôt privé, « Contents » en lecture), `PHRASE_ENSEIGNANT` et `PHRASE_ETUDIANTS` (l'aperçu), de 20 caractères au moins. Pour changer une phrase : modifier le secret, puis relancer « Publier le site ».
+Trois secrets, à saisir dans Settings, Secrets and variables, Actions : `JETON_PRIVE` (jeton limité au dépôt privé, « Contents » en lecture), `PHRASE_ENSEIGNANT` et `PHRASE_ETUDIANTS` (celle des collègues ; le nom est resté d'un premier usage), de 20 caractères au moins. Pour changer une phrase : modifier le secret, puis relancer « Publier le site ».
 
 `JETON_PRIVE` expire : sans lui, le site reste en ligne mais ne se met plus à jour. Pour le renouveler, régénérer le jeton dans GitHub (Settings, Developer settings, Fine-grained tokens), coller la nouvelle valeur dans le secret, puis relancer « Publier le site ».
 

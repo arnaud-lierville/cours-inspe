@@ -1,5 +1,5 @@
 import { grilleDocuments, grilleVignettes, pastilleNonPublie } from "./composants";
-import { NIVEAUX, STATUTS, TYPES, cours, documents, officiel, outils, statutsVisibles, typeDe } from "./donnees";
+import { NIVEAUX, STATUTS, TYPES, cours, documents, nonPublieVisible, officiel, outils, statutsVisibles, typeDe } from "./donnees";
 import { icone } from "./icones";
 import {
   FACETTES,
@@ -117,7 +117,7 @@ export function afficherDocuments(main: HTMLElement, params: URLSearchParams): v
       .map(
         ({ c, liste }) => `<section class="groupe" data-niveau="${c.niveau}">
           <div class="groupe-tete">
-            <h2>${t(c.titre)}${c.prive && statutsVisibles ? pastilleNonPublie() : ""}</h2>
+            <h2>${t(c.titre)}${c.prive && nonPublieVisible ? pastilleNonPublie() : ""}</h2>
             <a href="#/cours/${c.id}" aria-label="Voir le cours : ${t(c.titre)}">Voir le cours${icone("fleche")}</a>
           </div>
           ${grilleDocuments(liste)}

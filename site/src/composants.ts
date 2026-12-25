@@ -1,4 +1,14 @@
-import { STATUTS, TYPES, adressePdf, estCorrige, niveauDe, statutsVisibles, titreCourt, typeDe } from "./donnees";
+import {
+  STATUTS,
+  TYPES,
+  adressePdf,
+  estCorrige,
+  niveauDe,
+  nonPublieVisible,
+  statutsVisibles,
+  titreCourt,
+  typeDe,
+} from "./donnees";
 import { icone } from "./icones";
 import { lienExterne, pluriel, poids, t, url } from "./texte";
 import type { Carte, Document, Statut } from "./types";
@@ -19,6 +29,10 @@ export const pastilleStatut = (s: Statut): string =>
 
 export const pastilleNonPublie = (): string => `<span class="pastille">${icone("verrou")}Non publié</span>`;
 
+/** Le cran pour l'enseignant, « Non publié » pour les collègues, rien pour les étudiants. */
+export const repereStatut = (d: Document): string =>
+  d.statut === "public" || !nonPublieVisible ? "" : statutsVisibles ? pastilleStatut(d.statut) : pastilleNonPublie();
+
 export function carteDocument(d: Document): string {
   const niveau = niveauDe(d);
   const pdf = url(adressePdf(d));
@@ -31,7 +45,7 @@ export function carteDocument(d: Document): string {
       ${etiquetteType(d)}
       <h3>${lienDocument(d, t(titreCourt(d)), "document-lien")}</h3>
       <p class="document-detail">${t(d.detail)}</p>
-      ${statutsVisibles && d.statut !== "public" ? pastilleStatut(d.statut) : ""}
+      ${repereStatut(d)}
     </div>
     <div class="document-pied">
       <span class="niveau">${niveau}</span>

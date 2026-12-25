@@ -2,8 +2,8 @@
  * Greffon Vite : assemble le site à partir du dépôt privé (DOSSIER_PRIVE).
  *
  * catalogue.json y donne le statut de chaque document : « public » est copié tel quel,
- * « pret » et « prive » sont publiés seulement chiffrés. PHRASE_ENSEIGNANT ouvre tout,
- * PHRASE_ETUDIANTS (l'aperçu) ouvre ce qui est prêt à publier.
+ * « pret » et « prive » sont publiés seulement chiffrés. PHRASE_ENSEIGNANT et
+ * PHRASE_ETUDIANTS (celle des collègues, malgré son nom) les ouvrent tous.
  *
  * Les journaux de publication sont publics : une erreur sur un document donne son rang,
  * jamais son nom.
@@ -87,7 +87,7 @@ function statutCours(source: Source, id: string): Statut {
 function coursDuCran(dossier: string, source: Source, statut: Statut) {
   const cours = source.cours
     .filter((c) => statutCours(source, c.id) === statut)
-    .map((c): Cours => {
+    .map(({ rappel, ...c }): Cours => {
       const dessin = resolve(dossier, "contenu", `visuel-${c.id}.svg`);
       return existsSync(dessin) ? { ...c, visuel: readFileSync(dessin, "utf8") } : c;
     });
@@ -103,7 +103,7 @@ function coursDuCran(dossier: string, source: Source, statut: Statut) {
 function cataloguePublic(dossier: string, source: Source): Omit<Catalogue, "protege"> {
   const { cours, ressources } = coursDuCran(dossier, source, "public");
   return {
-    cours: cours.map(({ rappel, ...c }) => c),
+    cours,
     ressources,
     documents: source.documents
       .filter((d) => d.statut === "public")
@@ -125,9 +125,9 @@ function phrase(nom: string): string {
 async function chiffrerPrives(dossier: string, source: Source): Promise<Map<string, Uint8Array>> {
   const phrases: Record<Acces, string> = {
     enseignant: phrase("PHRASE_ENSEIGNANT"),
-    apercu: phrase("PHRASE_ETUDIANTS"),
+    collegue: phrase("PHRASE_ETUDIANTS"),
   };
-  if (phrases.enseignant === phrases.apercu) throw new Error("Les deux phrases doivent être différentes");
+  if (phrases.enseignant === phrases.collegue) throw new Error("Les deux phrases doivent être différentes");
 
   const sortie = new Map<string, Uint8Array>();
   const nomAleatoire = () => `${Buffer.from(alea(16)).toString("hex")}.bin`;
@@ -150,17 +150,17 @@ async function chiffrerPrives(dossier: string, source: Source): Promise<Map<stri
     return { statut, cle: enBase64(brute), catalogue: await deposer(cle, enOctets(JSON.stringify(prive))) };
   };
 
-  const pret = await niveau("pret");
-  const prive = await niveau("prive");
-  const coffre = async (acces: Acces, niveaux: Ouverture["niveaux"]): Promise<Coffre> => {
+  const niveaux = [await niveau("pret"), await niveau("prive")];
+  const rappels = Object.fromEntries(source.cours.flatMap((c) => (c.rappel ? [[c.id, c.rappel]] : [])));
+  const coffre = async (acces: Acces, rappels?: Record<string, string>): Promise<Coffre> => {
     const sel = alea(16);
     const cle = await deriver(await clePhrase(phrases[acces]), sel, ITERATIONS);
-    const contenu = await chiffrer(cle, "coffre", enOctets(JSON.stringify({ acces, niveaux } satisfies Ouverture)));
+    const contenu = await chiffrer(cle, "coffre", enOctets(JSON.stringify({ acces, niveaux, rappels } satisfies Ouverture)));
     return { sel: enBase64(sel), contenu: enBase64(contenu) };
   };
   const fichier: FichierAcces = {
     iterations: ITERATIONS,
-    coffres: [await coffre("enseignant", [pret, prive]), await coffre("apercu", [pret])],
+    coffres: [await coffre("enseignant", rappels), await coffre("collegue")],
   };
   sortie.set("acces.json", enOctets(JSON.stringify(fichier)));
   return sortie;

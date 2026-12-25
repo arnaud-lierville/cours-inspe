@@ -4,8 +4,8 @@ export type TypeDoc = "CM" | "CR" | "ED" | "SC" | "TD" | "TP" | "DOC" | "PROF";
 /** Les trois crans d’un document. */
 export type Statut = "public" | "pret" | "prive";
 
-/** Ce qu’ouvre une phrase : les documents prêts à publier, ou tout. */
-export type Acces = "apercu" | "enseignant";
+/** Les deux phrases ouvrent tous les documents ; seul l’enseignant voit et change les statuts. */
+export type Acces = "collegue" | "enseignant";
 
 export interface Cours {
   id: string;
@@ -16,7 +16,7 @@ export interface Cours {
   visuel?: string;
   /** Vrai si aucun document du cours n’est public. */
   prive?: boolean;
-  /** Rappelé avant de rendre public le premier document du cours. Jamais publié en clair. */
+  /** Rappelé avant de rendre public le premier document du cours. Coffre de l’enseignant seulement. */
   rappel?: string;
 }
 

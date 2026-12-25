@@ -9,12 +9,15 @@ export const cours: Cours[] = [];
 export const documents: Document[] = [];
 export const zoneProtegee = catalogue.protege;
 
-/** Vrai dans la vue de l'enseignant : les crans s'affichent. Faux en aperçu, comme pour les étudiants. */
+/** Ce que la page laisse voir des statuts : rien, « Non publié » (collègues) ou les crans (enseignant). */
+export type Vue = "etudiant" | "collegue" | "enseignant";
 export let statutsVisibles = false;
+export let nonPublieVisible = false;
 let ressourcesPrivees: Record<string, string> = {};
 
-export function composer(prives: CataloguePrive[] = [], avecStatuts = false): void {
-  statutsVisibles = avecStatuts;
+export function composer(prives: CataloguePrive[] = [], vue: Vue = "etudiant"): void {
+  statutsVisibles = vue === "enseignant";
+  nonPublieVisible = vue !== "etudiant";
   ressourcesPrivees = Object.assign({}, ...prives.map((p) => p.ressources));
   cours.splice(0, Infinity, ...[catalogue, ...prives].flatMap((c) => c.cours));
 
@@ -61,8 +64,8 @@ export const NIVEAUX: Record<Niveau, string> = { L1: "Licence 1", M1: "Master 1"
 
 export const STATUTS: Record<Statut, { nom: string; pluriel: string; qui: string; icone: NomIcone }> = {
   public: { nom: "Public", pluriel: "publics", qui: "Tout le monde", icone: "public" },
-  pret: { nom: "Prêt à publier", pluriel: "prêts à publier", qui: "Votre phrase et celle de l’aperçu", icone: "voir" },
-  prive: { nom: "Non public", pluriel: "non publics", qui: "Votre phrase seulement", icone: "verrou" },
+  pret: { nom: "Prêt à publier", pluriel: "prêts à publier", qui: "Vous, vos collègues et votre aperçu", icone: "voir" },
+  prive: { nom: "Non public", pluriel: "non publics", qui: "Vous et vos collègues", icone: "verrou" },
 };
 
 export const estCorrige = (d: Document) => d.fichier.endsWith("-corrige.pdf");
