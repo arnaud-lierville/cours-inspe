@@ -1,3 +1,5 @@
+import { icone } from "./icones";
+
 const NBSP = "\u00a0";
 
 /** Échappe le HTML et pose les espaces insécables du français. */
@@ -17,7 +19,10 @@ export const url = (s: string): string => s.replaceAll("&", "&amp;").replaceAll(
 export const lienExterne = (adresse: string, contenu: string): string =>
   `<a href="${url(adresse)}" target="_blank" rel="noopener">${contenu}</a>`;
 
-/** Le peu de Markdown utile aux ressources : titres, listes, liens et italique. */
+/**
+ * Le peu de Markdown utile aux ressources : titres, listes, liens et italique.
+ * Chaque titre devient une sous-section pliée.
+ */
 export function markdown(source: string): string {
   const ligne = (s: string) => {
     let sortie = "";
@@ -29,16 +34,30 @@ export function markdown(source: string): string {
     }
     return sortie + t(s.slice(fin));
   };
-  return source
-    .trim()
-    .split(/\n{2,}/)
-    .map((bloc) => {
-      if (bloc.startsWith("## ")) return `<h3>${ligne(bloc.slice(3))}</h3>`;
-      if (bloc.startsWith("- "))
-        return `<ul>${bloc.split("\n").map((l) => `<li>${ligne(l.slice(2))}</li>`).join("")}</ul>`;
-      return `<p>${ligne(bloc)}</p>`;
-    })
-    .join("");
+  const blocs = (texte: string) =>
+    texte
+      .split(/\n{2,}/)
+      .filter(Boolean)
+      .map((bloc) =>
+        bloc.startsWith("- ")
+          ? `<ul>${bloc.split("\n").map((l) => `<li>${ligne(l.slice(2))}</li>`).join("")}</ul>`
+          : `<p>${ligne(bloc)}</p>`,
+      )
+      .join("");
+  const [debut = "", ...sections] = source.trim().split(/^## /m);
+  return (
+    blocs(debut.trim()) +
+    sections
+      .map((section) => {
+        const [titre = "", ...suite] = section.split("\n");
+        const nombre = suite.filter((l) => l.startsWith("- ")).length;
+        return `<details class="pliable">
+          <summary>${icone("suite")}<h3>${ligne(titre)}</h3>${nombre ? `<span class="nombre">${nombre}</span>` : ""}</summary>
+          <div class="pliable-corps">${blocs(suite.join("\n").trim())}</div>
+        </details>`;
+      })
+      .join("")
+  );
 }
 
 export const poids = (octets: number): string =>

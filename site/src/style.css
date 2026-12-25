@@ -1313,8 +1313,54 @@ h2 > .pastille {
   max-width: 52rem;
 }
 
-.ressources h3 {
-  margin: 1.5rem 0 0.5rem;
+.pliable {
+  border-top: 1px solid var(--trait);
+}
+
+.pliable:last-child {
+  border-bottom: 1px solid var(--trait);
+}
+
+.pliable summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.5rem 0.4rem 0;
+  border-radius: 0.4rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pliable summary::-webkit-details-marker {
+  display: none;
+}
+
+.pliable summary:hover {
+  background: var(--accent-clair);
+}
+
+.pliable summary .icone {
+  color: var(--accent);
+  transition: rotate 0.15s;
+}
+
+.pliable[open] summary .icone {
+  rotate: 90deg;
+}
+
+.pliable .nombre {
+  color: var(--gris);
+  font-size: 0.875rem;
+}
+
+/* Le texte s'aligne sur le titre, après le chevron. */
+.pliable-corps {
+  padding: 0 0 1rem 1.75rem;
+}
+
+.pliable-corps li:first-child {
+  border-top: 0;
 }
 
 .ressources li {
