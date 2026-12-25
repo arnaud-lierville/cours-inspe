@@ -16,6 +16,29 @@ function compteurStatuts(c: Cours, docs: Document[], choix: Statut | null): stri
   return `<ul class="compteur" aria-label="Filtrer par statut">${liens.join("")}</ul>`;
 }
 
+/** Fait défiler la page d'un cours jusqu'à une rubrique (type de document ou « ressources »). */
+export function allerRubrique(nom: string, defilement: ScrollBehavior = "smooth"): void {
+  const titre = document.querySelector<HTMLElement>(`#rubrique-${CSS.escape(nom)} > h2`);
+  const immobile = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  titre?.parentElement!.scrollIntoView({ behavior: immobile ? "instant" : defilement });
+  titre?.focus({ preventScroll: true });
+}
+
+const RESSOURCES = "ressources";
+
+function sommaire(c: Cours, types: { type: TypeDoc; docs: Document[] }[], ressources: boolean, choix: Statut | null): string {
+  const suite = choix ? `?statut=${choix}` : "";
+  const lien = (nom: string, contenu: string, famille = "") =>
+    `<li><a href="#/cours/${c.id}/${nom}${suite}" data-rubrique="${nom}"${famille && ` data-famille="${famille}"`}>${contenu}</a></li>`;
+  const liens = types.map(({ type, docs }) =>
+    lien(type, `${icone(TYPES[type].icone)}${titreRubrique(type, docs)}<span class="nombre">${docs.length}</span>`, TYPES[type].famille),
+  );
+  if (ressources) liens.push(lien(RESSOURCES, `${icone("lien")}Ressources`));
+  return liens.length > 1 ? `<nav class="sommaire" aria-label="Dans ce cours"><ul>${liens.join("")}</ul></nav>` : "";
+}
+
+const titreRubrique = (type: TypeDoc, docs: Document[]) => (docs.length > 1 ? TYPES[type].pluriel : TYPES[type].nom);
+
 export function pageCours(c: Cours, choix: Statut | null): string {
   const tous = documents.filter((d) => d.cours === c.id);
   const liste = tous.filter((d) => !choix || d.statut === choix);
@@ -26,20 +49,18 @@ export function pageCours(c: Cours, choix: Statut | null): string {
   const sections = (Object.keys(TYPES) as TypeDoc[])
     .filter((type) => type !== "CM")
     .map((type) => ({ type, docs: liste.filter((d) => typeDe(d) === type) }))
-    .filter((s) => s.docs.length)
-    .map(({ type, docs }) => {
-      const titre = docs.length > 1 ? TYPES[type].pluriel : TYPES[type].nom;
-      return `<section class="groupe"><h2>${titre}</h2>${grilleDocuments(docs)}</section>`;
-    });
+    .filter((s) => s.docs.length);
   const ressources = choix ? "" : ressourcesDe(c.id);
 
   return `<div class="page" data-niveau="${c.niveau}">
     <header class="page-tete">
+      <nav class="fil" aria-label="Fil d’Ariane"><a href="#/">Cours</a>${icone("suite")}<span aria-current="page">${t(c.titre)}</span></nav>
       <p class="surtitre">${NIVEAUX[c.niveau]}</p>
       <h1 tabindex="-1">${t(c.titre)}</h1>
       <p>${t(c.sousTitre)}</p>
       ${statutsVisibles ? compteurStatuts(c, tous, choix) : ""}
       ${c.prive ? "" : `<button type="button" class="bouton" data-copier="#/cours/${c.id}">${icone("lien")}<span>Copier le lien du cours</span></button>`}
+      ${sommaire(c, sections, ressources !== "", choix)}
     </header>
     ${
       carte
@@ -49,9 +70,14 @@ export function pageCours(c: Cours, choix: Statut | null): string {
     </figure>`
         : ""
     }
-    ${sections.join("")}
+    ${sections
+      .map(
+        ({ type, docs }) =>
+          `<section class="groupe" id="rubrique-${type}"><h2 tabindex="-1">${titreRubrique(type, docs)}</h2>${grilleDocuments(docs)}</section>`,
+      )
+      .join("")}
     ${liste.length ? "" : `<p class="vide">Aucun document à ce statut.</p>`}
-    ${ressources ? `<section class="groupe ressources"><h2>Ressources</h2>${markdown(ressources)}</section>` : ""}
+    ${ressources ? `<section class="groupe ressources" id="rubrique-${RESSOURCES}"><h2 tabindex="-1">Ressources</h2>${markdown(ressources)}</section>` : ""}
   </div>`;
 }
 

@@ -6,7 +6,7 @@ import { copierLien } from "./composants";
 import { STATUTS, cours, statutsVisibles, zoneProtegee } from "./donnees";
 import { afficherDocuments } from "./documents";
 import { icone } from "./icones";
-import { pageCours, pageOfficiel, pageOutils } from "./pages";
+import { allerRubrique, pageCours, pageOfficiel, pageOutils } from "./pages";
 import { afficherStatuts } from "./statuts";
 import type { Statut } from "./types";
 import { afficherVue, chargerImages, installerVerrou, ouvrirDocument, telechargerDocument } from "./verrou";
@@ -16,11 +16,11 @@ const main = document.querySelector<HTMLElement>("main")!;
 
 document.querySelector("#entete")!.innerHTML = `
   <a class="marque" href="#/">${icone("cours")}<span>Maths à l’école <small>· Inspé</small></span></a>
-  <nav aria-label="Navigation principale">
-    <a href="#/" data-page="cours">Cours</a>
-    <a href="#/documents" data-page="documents">Documents</a>
-    <a href="#/outils" data-page="outils">Outils</a>
-    <a href="#/officiel" data-page="officiel"><span class="long">Ressources officielles</span><span class="court">Officiel</span></a>
+  <nav id="navigation" aria-label="Navigation principale">
+    <a href="#/" data-page="cours">${icone("cours")}Cours</a>
+    <a href="#/documents" data-page="documents">${icone("documents")}Documents</a>
+    <a href="#/outils" data-page="outils">${icone("outils")}Outils</a>
+    <a href="#/officiel" data-page="officiel">${icone("officiel")}<span class="long">Ressources officielles</span><span class="court">Officiel</span></a>
   </nav>
   <div id="outils-enseignant"></div>
   ${zoneProtegee ? `<button type="button" class="bouton-icone" id="verrou"></button>` : ""}`;
@@ -30,7 +30,7 @@ const actualiserVue = () =>
 
 function afficher(premier = false): void {
   const [chemin = "", requete = ""] = location.hash.replace(/^#\/?/, "").split("?");
-  const [page, id] = chemin.split("/");
+  const [page, id, rubrique] = chemin.split("/");
   const c = page === "cours" ? cours.find((x) => x.id === id) : undefined;
   const statut = new URLSearchParams(requete).get("statut");
   const choix = statutsVisibles && statut && statut in STATUTS ? (statut as Statut) : null;
@@ -70,6 +70,7 @@ function afficher(premier = false): void {
     scrollTo(0, 0);
     main.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }
+  if (c && rubrique) allerRubrique(rubrique, "instant");
 }
 
 document.addEventListener("click", (e) => {
@@ -78,6 +79,14 @@ document.addEventListener("click", (e) => {
   if (copier) void copierLien(copier);
   if (ouvrir) void ouvrirDocument(ouvrir);
   if (telecharger) void telechargerDocument(telecharger);
+});
+// Un raccourci de cours défile dans la page déjà affichée ; ouvert ailleurs, son adresse y mène aussi.
+main.addEventListener("click", (e) => {
+  const lien = (e.target as Element).closest<HTMLAnchorElement>("a[data-rubrique]");
+  if (!lien || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  history.replaceState(null, "", lien.hash);
+  allerRubrique(lien.dataset.rubrique!);
 });
 document.querySelector("#evitement")!.addEventListener("click", (e) => {
   e.preventDefault();
