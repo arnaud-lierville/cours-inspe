@@ -175,8 +175,7 @@ nav {
   margin-left: auto;
 }
 
-nav > a,
-.menu > button {
+nav > a {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -191,9 +190,7 @@ nav > a,
   white-space: nowrap;
 }
 
-nav > a:hover,
-.menu > button:hover,
-.menu > button[aria-expanded="true"] {
+nav > a:hover {
   background: var(--fond);
 }
 
@@ -204,10 +201,6 @@ nav [aria-current] {
 
 .court {
   display: none;
-}
-
-.menu {
-  position: relative;
 }
 
 #outils-enseignant {
@@ -269,50 +262,6 @@ nav [aria-current] {
   background: var(--accent-clair);
 }
 
-.menu-verrou {
-  margin-left: auto;
-  color: var(--gris);
-}
-
-.chevron {
-  width: 1.05em;
-  height: 1.05em;
-  margin-right: -0.2rem;
-  transition: rotate 0.15s;
-}
-
-[aria-expanded="true"] > .chevron {
-  rotate: 180deg;
-}
-
-.menu-liste {
-  position: absolute;
-  top: calc(100% + 0.35rem);
-  left: 0;
-  min-width: 17rem;
-  padding: 0.35rem;
-  background: var(--blanc);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon);
-  box-shadow: 0 0.75rem 2rem rgb(27 36 48 / 0.14);
-}
-
-.menu-liste a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 2.75rem;
-  padding: 0 0.7rem;
-  border-radius: 0.4rem;
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.menu-liste a:hover {
-  background: var(--accent-clair);
-}
-
 .niveau {
   padding: 0.05rem 0.5rem;
   border-radius: 0.35rem;
@@ -346,6 +295,12 @@ footer {
 .ouverture > p {
   margin-top: 0.5rem;
   color: var(--gris);
+}
+
+.ouverture > .bouton {
+  margin-top: 1.25rem;
+  color: var(--accent);
+  text-decoration: none;
 }
 
 .recherche {
@@ -955,6 +910,102 @@ h2 > .pastille {
   vertical-align: 0.1em;
 }
 
+/* Cours */
+
+.grille.grille-cours {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(18rem, 30%)), 1fr));
+  gap: 1.25rem;
+}
+
+.carte-cours {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--blanc);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+}
+
+.carte-cours:hover {
+  border-color: var(--accent);
+}
+
+.visuel {
+  display: grid;
+  place-items: center;
+  height: 9rem;
+  background: var(--accent-clair);
+  color: var(--accent);
+}
+
+.visuel svg:not(.icone) {
+  height: 100%;
+  max-width: 100%;
+}
+
+.visuel .icone {
+  width: 3rem;
+  height: 3rem;
+}
+
+.carte-cours-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem;
+}
+
+.carte-cours h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.carte-cours h3 a {
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.carte-cours h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.carte-cours h3 a:focus-visible {
+  outline: none;
+}
+
+.carte-cours:has(a:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, white);
+  outline-offset: 2px;
+}
+
+.carte-cours:hover h3 a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.carte-cours h3 + p {
+  margin: 0.25rem 0 1rem;
+  color: var(--gris);
+}
+
+.carte-cours-pied {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.carte-cours-pied > .icone {
+  margin-left: auto;
+  color: var(--accent);
+}
+
 /* Documents */
 
 .groupe {
@@ -1412,6 +1463,23 @@ body:has(dialog[open]) {
 }
 
 @media (max-width: 59.99rem) {
+  #entete {
+    column-gap: 0.75rem;
+  }
+
+  #verrou,
+  #outils-enseignant {
+    margin: 0;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .court {
+    display: inline;
+  }
+
   .outil span {
     display: none;
   }
@@ -1444,11 +1512,6 @@ body:has(dialog[open]) {
     padding-bottom: 0.25rem;
   }
 
-  #verrou,
-  #outils-enseignant {
-    margin: 0;
-  }
-
   #outils-enseignant {
     margin-left: auto;
     gap: 0;
@@ -1460,10 +1523,6 @@ body:has(dialog[open]) {
 
   .outil {
     padding: 0;
-  }
-
-  .outil span {
-    display: none;
   }
 
   #bandeau {
@@ -1563,25 +1622,19 @@ body:has(dialog[open]) {
     gap: 0;
   }
 
-  nav > a,
-  .menu > button {
+  nav > a {
     padding: 0 0.5rem;
-  }
-
-  .menu-liste {
-    min-width: 15rem;
-  }
-
-  .long {
-    display: none;
-  }
-
-  .court {
-    display: inline;
   }
 
   .programmes li {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 26rem) {
+  /* La vue enseignant a trois boutons à loger à côté du nom. */
+  .marque:has(~ #outils-enseignant:not(:empty)) small {
+    display: none;
   }
 }
 

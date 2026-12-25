@@ -105,29 +105,3 @@ export function confirmer(titre: string, lignes: string[], oui: string, non = "A
     fenetre.showModal();
   });
 }
-
-/* Menu déroulant : un bouton et la liste qu'il ouvre */
-
-export function installerMenu(menu: HTMLElement): void {
-  const bouton = menu.querySelector("button")!;
-  const liste = menu.querySelector<HTMLElement>(".menu-liste")!;
-  const ouvrir = (oui: boolean) => {
-    bouton.setAttribute("aria-expanded", String(oui));
-    liste.hidden = !oui;
-  };
-  bouton.addEventListener("click", () => ouvrir(Boolean(liste.hidden)));
-  liste.addEventListener("click", (e) => {
-    if ((e.target as Element).closest("a")) ouvrir(false);
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!menu.contains(e.target as Node)) ouvrir(false);
-  });
-  menu.addEventListener("focusout", (e) => {
-    if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) ouvrir(false);
-  });
-  menu.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || liste.hidden) return;
-    ouvrir(false);
-    bouton.focus();
-  });
-}

@@ -85,5 +85,5 @@ export function lireEtat(p: URLSearchParams): Etat {
 export function ecrireEtat(e: Etat): string {
   const morceaux = FACETTES.filter((f) => e[f].size).map((f) => `${f}=${[...e[f]].join(",")}`);
   if (e.q.trim()) morceaux.push(`q=${encodeURIComponent(e.q.trim())}`);
-  return "#/" + (morceaux.length ? "?" + morceaux.join("&") : "");
+  return "#/documents" + (morceaux.length ? "?" + morceaux.join("&") : "");
 }

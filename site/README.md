@@ -2,7 +2,7 @@
 
 Application web statique (Vite, TypeScript, CSS), publiée avec GitHub Pages par `.github/workflows/site.yml`.
 
-- Les documents, leur catalogue et les ressources de chaque cours sont dans le dépôt privé `cours-inspe-prive`, lu au moment de publier. Aucun n'est ici.
+- Les documents, leur catalogue, les ressources et le dessin d'accueil de chaque cours sont dans le dépôt privé `cours-inspe-prive`, lu au moment de publier. Aucun n'est ici.
 - `contenu/outils.json` et `contenu/officiel.json` : les deux autres pages. Changer `miseAJour` à chaque modification. Leurs images sont dans `contenu/images/`.
 
 ## Trois crans

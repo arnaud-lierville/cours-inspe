@@ -83,9 +83,14 @@ function statutCours(source: Source, id: string): Statut {
   return STATUTS.find((s) => siens.includes(s)) ?? "prive";
 }
 
-/** Les cours et les ressources d'un cran. */
+/** Les cours d'un cran, avec leur dessin, et leurs ressources. */
 function coursDuCran(dossier: string, source: Source, statut: Statut) {
-  const cours = source.cours.filter((c) => statutCours(source, c.id) === statut);
+  const cours = source.cours
+    .filter((c) => statutCours(source, c.id) === statut)
+    .map((c): Cours => {
+      const dessin = resolve(dossier, "contenu", `visuel-${c.id}.svg`);
+      return existsSync(dessin) ? { ...c, visuel: readFileSync(dessin, "utf8") } : c;
+    });
   const ressources: Record<string, string> = {};
   for (const { id } of cours) {
     const chemin = resolve(dossier, "contenu", `ressources-${id}.md`);

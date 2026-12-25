@@ -12,6 +12,8 @@ export interface Cours {
   niveau: Niveau;
   titre: string;
   sousTitre: string;
+  /** Dessin SVG de la carte du cours, sur la page d’accueil. */
+  visuel?: string;
   /** Vrai si aucun document du cours n’est public. */
   prive?: boolean;
   /** Rappelé avant de rendre public le premier document du cours. Jamais publié en clair. */

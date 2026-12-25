@@ -1,4 +1,4 @@
-# Cours de maths 1er degré - Inspé
+# Enseigner les maths à l'école - Inspé
 
 Supports de cours d'Arnaud Lierville pour les étudiants de l'Inspé, en Licence 1 et en Master 1.
 
