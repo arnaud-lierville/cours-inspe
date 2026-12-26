@@ -55,6 +55,8 @@ export interface CataloguePrive {
 export interface Carte {
   titre: string;
   detail: string;
+  /** « Cycles 2 et 3 » : pour les outils. */
+  cycles?: string;
   url: string;
   image: string;
 }

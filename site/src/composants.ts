@@ -66,6 +66,7 @@ export const grilleVignettes = (cartes: Carte[]): string =>
       <div>
         <h3>${lienExterne(c.url, t(c.titre) + icone("externe"))}</h3>
         <p>${t(c.detail)}</p>
+        ${c.cycles ? `<p class="cycles">${t(c.cycles)}</p>` : ""}
       </div>
     </li>`,
     )

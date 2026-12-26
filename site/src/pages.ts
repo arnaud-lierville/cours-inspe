@@ -96,11 +96,12 @@ const tete = (titre: string, texte: string, date: string) => `<header class="pag
   </header>`;
 
 export const pageOutils = (): string => `<div class="page">
-  ${tete(
-    "Outils",
-    `Sauf mention contraire, ces outils sont d’A. Lierville ; la plupart sont réunis sur son site ${lienExterne("https://arnaud-lierville.github.io/", "Maths en classe !")}`.replaceAll(" ;", "\u00a0;"),
-    outils.miseAJour,
-  )}
+  <header class="page-tete">
+    <h1 tabindex="-1">Outils</h1>
+    <p>Des outils numériques pour manipuler au tableau, créés par A. Lierville sauf mention contraire.</p>
+    <a class="bouton" href="https://arnaud-lierville.github.io/" target="_blank" rel="noopener">Voir le site « Maths en classe\u00a0! »${icone("externe")}</a>
+    <p class="note">Page mise à jour le ${outils.miseAJour}.</p>
+  </header>
   ${rubriques(outils.rubriques)}
 </div>`;
 

@@ -1,44 +1,97 @@
 {
-  "miseAJour": "23 décembre 2026",
+  "miseAJour": "26 décembre 2026",
   "rubriques": [
     {
       "rubrique": "Nombres et numération",
       "cartes": [
         {
           "titre": "Les réglettes",
-          "detail": "Assembler des réglettes de 1 à 10, afficher ou masquer leurs valeurs",
+          "detail": "Assembler des réglettes de 1 à 10",
+          "cycles": "Cycles 1 et 2",
           "url": "https://arnaud-lierville.github.io/rod-plus.html",
-          "image": "outil-reglettes.png"
+          "image": "outil-reglettes.webp"
         },
         {
           "titre": "Numicons",
           "detail": "Assembler des plaques à trous, de 1 à 10",
+          "cycles": "Cycles 1 et 2",
           "url": "https://arnaud-lierville.github.io/numicons.html",
-          "image": "outil-numicons.png"
+          "image": "outil-numicons.webp"
+        },
+        {
+          "titre": "Fourmillion",
+          "detail": "Dénombrer des centaines d’œufs en les rangeant par 10",
+          "cycles": "Cycles 2 et 3",
+          "url": "https://arnaud-lierville.github.io/fourmillion/",
+          "image": "outil-fourmillion.webp"
         },
         {
           "titre": "Le multibase",
-          "detail": "Représenter un nombre avec des cubes, des barres et des plaques, et faire les groupements",
+          "detail": "Grouper des cubes, des barres et des plaques",
+          "cycles": "Cycles 2 et 3",
           "url": "https://arnaud-lierville.github.io/multibase.html",
-          "image": "outil-multibase.png"
+          "image": "outil-multibase.webp"
         },
         {
           "titre": "L’abaque",
-          "detail": "Représenter un nombre, grouper ou casser des jetons, multiplier ou diviser par 10",
+          "detail": "Grouper ou casser des jetons, multiplier ou diviser par 10",
+          "cycles": "Cycles 2 et 3",
           "url": "https://arnaud-lierville.github.io/abacus.html",
-          "image": "outil-abaque.png"
+          "image": "outil-abaque.webp"
         },
         {
           "titre": "Chiffroscope",
           "detail": "Coder un nombre avec des cartes-chiffres et des cartes-unités",
+          "cycles": "Cycles 2 et 3",
           "url": "https://arnaud-lierville.github.io/chiffroscope.html",
-          "image": "outil-chiffroscope.png"
+          "image": "outil-chiffroscope.webp"
         },
         {
           "titre": "Glisse nombre",
-          "detail": "Multiplier ou diviser par 10, 100, 1 000 en faisant glisser le nombre",
+          "detail": "Multiplier ou diviser par 10, 100, 1 000 en glissant",
+          "cycles": "Cycle 3",
           "url": "https://arnaud-lierville.github.io/number-slide.html",
-          "image": "outil-glisse-nombre.png"
+          "image": "outil-glisse-nombre.webp"
+        }
+      ]
+    },
+    {
+      "rubrique": "Calcul et opérations",
+      "cartes": [
+        {
+          "titre": "L’addition posée",
+          "detail": "Poser avec des jetons et comprendre la retenue",
+          "cycles": "Cycles 2 et 3",
+          "url": "https://arnaud-lierville.github.io/addition.html",
+          "image": "outil-addition.webp"
+        },
+        {
+          "titre": "La soustraction posée",
+          "detail": "Poser en cassant une dizaine ou une centaine",
+          "cycles": "Cycles 2 et 3",
+          "url": "https://arnaud-lierville.github.io/substraction.html",
+          "image": "outil-soustraction.webp"
+        },
+        {
+          "titre": "Visualiseur de multiplication",
+          "detail": "Voir un produit de décimaux comme l’aire d’un rectangle",
+          "cycles": "Cycles 3 et 4",
+          "url": "https://www.geogebra.org/classic/qbwhpjzk",
+          "image": "outil-multiplication.webp"
+        },
+        {
+          "titre": "Auto Mult",
+          "detail": "S’entraîner aux tables de 2 à 13, sur trois niveaux",
+          "cycles": "Cycles 2, 3 et 4",
+          "url": "https://arnaud-lierville.github.io/mult-auto/",
+          "image": "outil-auto-mult.webp"
+        },
+        {
+          "titre": "Atelier des motifs",
+          "detail": "Colorier une figure qui grandit et trouver sa formule pour l’étape 100",
+          "cycles": "Cycle 4 et lycée",
+          "url": "https://color-pattern.vercel.app/",
+          "image": "outil-motifs.webp"
         }
       ]
     },
@@ -47,56 +100,30 @@
       "cartes": [
         {
           "titre": "De la part à la barre",
-          "detail": "Deviner la fraction coloriée d’une barre, puis l’afficher",
+          "detail": "Deviner la fraction coloriée d’une barre",
+          "cycles": "Cycles 2 et 3",
           "url": "https://www.geogebra.org/classic/d2qkmhgc",
-          "image": "outil-part-barre.png"
+          "image": "outil-part-barre.webp"
         },
         {
           "titre": "De la part au disque",
-          "detail": "Deviner la fraction coloriée d’un disque, puis l’afficher",
+          "detail": "Deviner la fraction coloriée d’un disque",
+          "cycles": "Cycles 2 et 3",
           "url": "https://www.geogebra.org/classic/szekghtm",
-          "image": "outil-part-disque.png"
+          "image": "outil-part-disque.webp"
         },
         {
           "titre": "Course aux nombres",
-          "detail": "Placer un nombre décimal sur la droite graduée et lire ses différentes écritures",
+          "detail": "Placer un décimal sur la droite graduée",
+          "cycles": "Cycle 3",
           "url": "https://www.geogebra.org/classic/py4qxk2k",
-          "image": "outil-course-aux-nombres.png"
+          "image": "outil-course-aux-nombres.webp"
         },
         {
           "titre": "Ensembles de nombres",
           "detail": "Trier des nombres : entiers, décimaux, rationnels, réels. Auteur : T. Lenne",
           "url": "https://www.geogebra.org/m/hmsguyc5",
-          "image": "outil-ensembles-de-nombres.png"
-        }
-      ]
-    },
-    {
-      "rubrique": "Opérations",
-      "cartes": [
-        {
-          "titre": "L’addition posée",
-          "detail": "Poser une addition avec des jetons et comprendre la retenue",
-          "url": "https://arnaud-lierville.github.io/addition.html",
-          "image": "outil-addition.png"
-        },
-        {
-          "titre": "La soustraction posée",
-          "detail": "Poser une soustraction en cassant une dizaine ou une centaine",
-          "url": "https://arnaud-lierville.github.io/substraction.html",
-          "image": "outil-soustraction.png"
-        },
-        {
-          "titre": "Visualiseur de multiplication",
-          "detail": "Voir le produit de deux nombres décimaux comme l’aire d’un rectangle",
-          "url": "https://www.geogebra.org/classic/qbwhpjzk",
-          "image": "outil-multiplication.png"
-        },
-        {
-          "titre": "Auto Mult",
-          "detail": "S’entraîner aux tables de 2 à 13, sur trois niveaux",
-          "url": "https://arnaud-lierville.github.io/mult-auto",
-          "image": "outil-auto-mult.png"
+          "image": "outil-ensembles-de-nombres.webp"
         }
       ]
     },
@@ -105,38 +132,55 @@
       "cartes": [
         {
           "titre": "Problèmes en ligne",
-          "detail": "Chercher un énoncé par niveau, catégorie, domaine ou complexité, du CP au CM2",
+          "detail": "Chercher un énoncé, du CP au CM2",
+          "cycles": "Cycles 2 et 3",
           "url": "https://live-problem.web.app/",
-          "image": "outil-problemes.png"
+          "image": "outil-problemes.webp"
         },
         {
           "titre": "Créateur de modèles",
-          "detail": "Taper une opération sur son téléphone pour afficher le modèle en barres au tableau",
+          "detail": "Taper une opération sur son téléphone, voir le modèle en barres au tableau",
+          "cycles": "Cycles 2 et 3",
           "url": "https://rodmaker-9541f.web.app/",
-          "image": "outil-modeles-1.png"
+          "image": "outil-modeles-1.webp"
         },
         {
           "titre": "Créateur de modèles 2",
-          "detail": "Écrire une égalité, obtenir le modèle en barres et télécharger l’image",
+          "detail": "Écrire une égalité, obtenir son modèle en barres",
+          "cycles": "Cycles 2, 3 et 4",
           "url": "https://arnaud-lierville.github.io/rodmaker2.html",
-          "image": "outil-modeles-2.png"
+          "image": "outil-modeles-2.webp"
         }
       ]
     },
     {
-      "rubrique": "Monnaie et géométrie",
+      "rubrique": "Géométrie et mesures",
       "cartes": [
+        {
+          "titre": "RestFigBank",
+          "detail": "Trouver une figure à restaurer, du CE1 à la 4e",
+          "cycles": "Cycles 2, 3 et 4",
+          "url": "https://arnaud-lierville.github.io/RestFigBank/",
+          "image": "outil-restfigbank.webp"
+        },
         {
           "titre": "La monnaie",
           "detail": "Composer une somme, échanger des pièces et des billets",
+          "cycles": "Cycles 2 et 3",
           "url": "https://arnaud-lierville.github.io/money.html",
-          "image": "outil-monnaie.png"
-        },
+          "image": "outil-monnaie.webp"
+        }
+      ]
+    },
+    {
+      "rubrique": "Probabilités",
+      "cartes": [
         {
-          "titre": "RestFigBank",
-          "detail": "Chercher une figure à restaurer par niveau, instrument ou mot clé",
-          "url": "https://arnaud-lierville.github.io/RestFigBank/",
-          "image": "outil-restfigbank.png"
+          "titre": "SpirAlea",
+          "detail": "Colorier au hasard, trier, lire un diagramme en barres",
+          "cycles": "Cycles 3 et 4",
+          "url": "https://arnaud-lierville.github.io/spiralea/",
+          "image": "outil-spiralea.webp"
         }
       ]
     }

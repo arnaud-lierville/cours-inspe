@@ -298,6 +298,11 @@ footer {
   color: var(--gris);
 }
 
+.page-tete > a.bouton {
+  color: var(--accent);
+  text-decoration: none;
+}
+
 .ouverture > .bouton {
   margin-top: 1.25rem;
   color: var(--accent);
@@ -1385,6 +1390,12 @@ h2 > .pastille {
 
 .vignette > div {
   padding: 0.8rem 1rem 1rem;
+}
+
+.vignette .cycles {
+  margin-top: 0.5rem;
+  color: var(--encre);
+  font-weight: 550;
 }
 
 .vignette p {

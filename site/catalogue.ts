@@ -9,7 +9,7 @@
  * jamais son nom.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, extname, resolve } from "node:path";
 import type { Plugin } from "vite";
 import {
   ITERATIONS,
@@ -40,6 +40,7 @@ const CONTENU = resolve(import.meta.dirname, "contenu");
 const NOM = /^(L1|M1)-(CM|CR|ED|SC|TD|TP|DOC|PROF)-[A-Za-z0-9-]+\.pdf$/;
 const STATUTS: Statut[] = ["public", "pret", "prive"];
 const LONGUEUR_PHRASE = 20;
+const TYPES_MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp" };
 
 const lire = (chemin: string) => JSON.parse(readFileSync(chemin, "utf8"));
 const octets = (chemin: string) => new Uint8Array(readFileSync(chemin));
@@ -208,7 +209,7 @@ export function catalogue(): Plugin {
         const nom = basename(decodeURIComponent(m[2]!));
         const chemin = [resolve(dossier, m[1]!, nom), resolve(CONTENU, m[1]!, nom)].find((c) => existsSync(c));
         if (!chemin) return suite();
-        res.setHeader("Content-Type", chemin.endsWith(".pdf") ? "application/pdf" : "image/png");
+        res.setHeader("Content-Type", TYPES_MIME[extname(chemin)] ?? "application/octet-stream");
         res.end(readFileSync(chemin));
       });
     },
