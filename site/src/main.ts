@@ -2,8 +2,9 @@ import "@fontsource-variable/lexend/wght.css";
 import "./style.css";
 import { reprendre } from "./acces";
 import { pageAccueil } from "./accueil";
+import { agrandirCase, pageBd, pageBds } from "./bd";
 import { copierLien } from "./composants";
-import { STATUTS, cours, statutsVisibles, zoneProtegee } from "./donnees";
+import { STATUTS, adresseBd, bandesDessinees, cours, statutsVisibles, zoneProtegee } from "./donnees";
 import { afficherDocuments } from "./documents";
 import { icone } from "./icones";
 import { allerRubrique, pageCours, pageOfficiel, pageOutils } from "./pages";
@@ -19,19 +20,24 @@ document.querySelector("#entete")!.innerHTML = `
   <nav id="navigation" aria-label="Navigation principale">
     <a href="#/" data-page="cours">${icone("cours")}Cours</a>
     <a href="#/documents" data-page="documents">${icone("documents")}Documents</a>
+    <a href="#/bd" data-page="bd" hidden>${icone("bd")}BD</a>
     <a href="#/outils" data-page="outils">${icone("outils")}Outils</a>
     <a href="#/officiel" data-page="officiel">${icone("officiel")}<span class="long">Ressources officielles</span><span class="court">Officiel</span></a>
   </nav>
   <div id="outils-enseignant"></div>
   ${zoneProtegee ? `<button type="button" class="bouton-icone" id="verrou"></button>` : ""}`;
 
-const actualiserVue = () =>
+function actualiserVue(): void {
   afficherVue(document.querySelector("#outils-enseignant")!, document.querySelector("#bandeau")!);
+  document.querySelector<HTMLElement>('[data-page="bd"]')!.hidden = !bandesDessinees().length;
+}
 
 function afficher(premier = false): void {
   const [chemin = "", requete = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const [page, id, rubrique] = chemin.split("/");
   const c = page === "cours" ? cours.find((x) => x.id === id) : undefined;
+  const bds = page === "bd" ? bandesDessinees() : [];
+  const bd = id && bds.find((d) => adresseBd(d) === `#/bd/${id}`);
   const statut = new URLSearchParams(requete).get("statut");
   const choix = statutsVisibles && statut && statut in STATUTS ? (statut as Statut) : null;
   let actif = "cours";
@@ -40,6 +46,11 @@ function afficher(premier = false): void {
   if (c) {
     titre = c.titre;
     main.innerHTML = pageCours(c, choix);
+    chargerImages(main);
+  } else if (bds.length) {
+    actif = "bd";
+    titre = bd ? bd.bd!.titre : "BD";
+    main.innerHTML = bd ? pageBd(bd) : pageBds(bds);
     chargerImages(main);
   } else if (page === "outils") {
     actif = "outils";
@@ -63,7 +74,7 @@ function afficher(premier = false): void {
 
   document.title = titre ? `${titre} - ${NOM_SITE}` : NOM_SITE;
   document.querySelectorAll<HTMLElement>("[data-page]").forEach((e) => {
-    if (e.dataset.page === actif) e.setAttribute("aria-current", c ? "true" : "page");
+    if (e.dataset.page === actif) e.setAttribute("aria-current", c || bd ? "true" : "page");
     else e.removeAttribute("aria-current");
   });
   if (!premier) {
@@ -79,6 +90,10 @@ document.addEventListener("click", (e) => {
   if (copier) void copierLien(copier);
   if (ouvrir) void ouvrirDocument(ouvrir);
   if (telecharger) void telechargerDocument(telecharger);
+});
+main.addEventListener("click", (e) => {
+  const grande = (e.target as Element).closest<HTMLElement>("[data-agrandir]");
+  if (grande) agrandirCase(grande, e.clientX);
 });
 // Un raccourci de cours défile dans la page déjà affichée ; ouvert ailleurs, son adresse y mène aussi.
 main.addEventListener("click", (e) => {

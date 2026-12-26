@@ -1,7 +1,9 @@
 import {
   STATUTS,
   TYPES,
+  adresseBd,
   adressePdf,
+  bdDe,
   estCorrige,
   niveauDe,
   nonPublieVisible,
@@ -36,6 +38,7 @@ export const repereStatut = (d: Document): string =>
 export function carteDocument(d: Document): string {
   const niveau = niveauDe(d);
   const pdf = url(adressePdf(d));
+  const bd = bdDe(d);
   const actions = d.chiffre
     ? `<button type="button" class="bouton-icone" data-telecharger="${t(d.fichier)}" aria-label="Télécharger : ${t(d.titre)}" title="Télécharger">${icone("telecharger")}</button>`
     : `<button type="button" class="bouton-icone" data-copier="${pdf}" aria-label="Copier le lien : ${t(d.titre)}" title="Copier le lien">${icone("lien")}</button>
@@ -46,6 +49,7 @@ export function carteDocument(d: Document): string {
       <h3>${lienDocument(d, t(titreCourt(d)), "document-lien")}</h3>
       <p class="document-detail">${t(d.detail)}</p>
       ${repereStatut(d)}
+      ${bd ? `<a class="document-bd" href="${adresseBd(bd)}">${icone("bd")}${bd === d ? "Lire en ligne" : "Lire la BD"}</a>` : ""}
     </div>
     <div class="document-pied">
       <span class="niveau">${niveau}</span>

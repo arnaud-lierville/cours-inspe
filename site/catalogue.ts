@@ -25,7 +25,7 @@ import {
   type FichierAcces,
   type Ouverture,
 } from "./src/chiffrement.ts";
-import type { Acces, Catalogue, CataloguePrive, Cours, Document, Statut } from "./src/types";
+import type { Acces, Bd, Catalogue, CataloguePrive, Cours, Document, Statut } from "./src/types";
 
 type DocumentSource = Omit<Document, "octets" | "chiffre"> & {
   /** À mettre à true seulement quand Arnaud demande de publier ce corrigé ou ce document PROF. */
@@ -54,10 +54,22 @@ function trouverOriginaux(): string {
   return resolve(dossier);
 }
 
+function defautBd(dossier: string, bd: Bd, pages: number, fichiers: Set<string>): string | undefined {
+  if (!bd.titre || !bd.classe || !bd.resume) return "titre, classe ou résumé absent";
+  if (bd.pages?.length !== pages) return "une image par page attendue";
+  if (bd.pages.some((p) => !p.image.endsWith(".webp") || !existsSync(resolve(dossier, "images", p.image))))
+    return "image introuvable";
+  if (bd.pages.some((p) => !p.cases.length)) return "page sans case";
+  if (!bd.pages[0]!.cases[bd.vignette - 1]) return "vignette inconnue";
+  if (bd.situation && !fichiers.has(bd.situation)) return "situation inconnue";
+}
+
 function chargerSource(dossier: string): Source {
   const source: Source = lire(resolve(dossier, "catalogue.json"));
   const idsCours = new Set(source.cours.map((c) => c.id));
   const vus = new Set<string>();
+
+  const fichiers = new Set(source.documents.map((d) => d.fichier));
 
   source.documents.forEach((d, i) => {
     const refuser = (raison: string): never => {
@@ -71,6 +83,10 @@ function chargerSource(dossier: string): Source {
       refuser("corrigé ou document maître public, publication non demandée");
     if (d.image && !existsSync(resolve(dossier, "images", d.image))) refuser("image introuvable");
     if (!existsSync(resolve(dossier, "documents", d.fichier))) refuser("PDF introuvable");
+    if (d.bd) {
+      const raison = defautBd(dossier, d.bd, d.pages, fichiers);
+      if (raison) refuser(`BD, ${raison}`);
+    }
     vus.add(d.fichier);
   });
   if (!source.documents.some((d) => d.statut === "public"))
@@ -103,15 +119,18 @@ function coursDuCran(dossier: string, source: Source, statut: Statut) {
 /** Ce qui part en clair sur le site. */
 function cataloguePublic(dossier: string, source: Source): Omit<Catalogue, "protege"> {
   const { cours, ressources } = coursDuCran(dossier, source, "public");
+  const publics = source.documents.filter((d) => d.statut === "public");
+  // Une BD publique ne nomme pas une situation qui ne l'est pas.
+  const bdPublique = (bd: Bd): Bd =>
+    publics.some((d) => d.fichier === bd.situation) ? bd : { ...bd, situation: undefined };
   return {
     cours,
     ressources,
-    documents: source.documents
-      .filter((d) => d.statut === "public")
-      .map(({ publicationDemandee, ...d }) => ({
-        ...d,
-        octets: statSync(resolve(dossier, "documents", d.fichier)).size,
-      })),
+    documents: publics.map(({ publicationDemandee, ...d }) => ({
+      ...d,
+      ...(d.bd && { bd: bdPublique(d.bd) }),
+      octets: statSync(resolve(dossier, "documents", d.fichier)).size,
+    })),
   };
 }
 
@@ -145,8 +164,13 @@ async function chiffrerPrives(dossier: string, source: Source): Promise<Map<stri
     const prive: CataloguePrive = { cours: cours.map((c) => ({ ...c, prive: true })), documents: [], ressources };
     for (const d of source.documents.filter((x) => x.statut === statut)) {
       const pdf = octets(resolve(dossier, "documents", d.fichier));
-      const image = d.image && (await deposer(cle, octets(resolve(dossier, "images", d.image))));
-      prive.documents.push({ ...d, image, octets: pdf.length, chiffre: await deposer(cle, pdf) });
+      const deposerImage = (nom: string) => deposer(cle, octets(resolve(dossier, "images", nom)));
+      const image = d.image && (await deposerImage(d.image));
+      const bd = d.bd && {
+        ...d.bd,
+        pages: await Promise.all(d.bd.pages.map(async (p) => ({ ...p, image: await deposerImage(p.image) }))),
+      };
+      prive.documents.push({ ...d, image, bd, octets: pdf.length, chiffre: await deposer(cle, pdf) });
     }
     return { statut, cle: enBase64(brute), catalogue: await deposer(cle, enOctets(JSON.stringify(prive))) };
   };
@@ -197,7 +221,8 @@ export function catalogue(): Plugin {
         this.emitFile({ type: "asset", fileName, source: contenu });
       for (const d of source.documents.filter((x) => x.statut === "public")) {
         deposer(`documents/${d.fichier}`, octets(resolve(dossier, "documents", d.fichier)));
-        if (d.image) deposer(`images/${d.image}`, octets(resolve(dossier, "images", d.image)));
+        for (const nom of [d.image, ...(d.bd?.pages ?? []).map((p) => p.image)])
+          if (nom) deposer(`images/${nom}`, octets(resolve(dossier, "images", nom)));
       }
       for (const nom of imagesDesPages()) deposer(`images/${nom}`, octets(resolve(CONTENU, "images", nom)));
       for (const [nom, contenu] of await chiffrerPrives(dossier, source)) deposer(`prive/${nom}`, contenu);

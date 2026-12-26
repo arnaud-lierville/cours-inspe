@@ -11,6 +11,7 @@ export const t = (s: string): string =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "’")
     .replace(/ ([:;?!»%])/g, NBSP + "$1")
+    .replaceAll(" × ", `${NBSP}×${NBSP}`)
     .replace(/« /g, "«" + NBSP)
     .replace(/\b(p\.|n°) (?=\d)/g, "$1" + NBSP);
 

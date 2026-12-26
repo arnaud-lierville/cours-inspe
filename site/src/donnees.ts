@@ -75,6 +75,11 @@ export const niveauDe = (d: Document) => d.fichier.split("-")[0] as Niveau;
 export const typeDe = (d: Document) => d.fichier.split("-")[1] as TypeDoc;
 export const adressePdf = (d: Document) => `documents/${d.fichier}`;
 
+export const bandesDessinees = () => documents.filter((d) => d.bd);
+/** La BD d’un document : lui-même, ou celle qui raconte cette situation. */
+export const bdDe = (d: Document) => documents.find((x) => x.bd && (x === d || x.bd.situation === d.fichier));
+export const adresseBd = (d: Document) => `#/bd/${d.fichier.replace(/\.pdf$/, "")}`;
+
 export const ressourcesDe = (id: string) => catalogue.ressources[id] ?? ressourcesPrivees[id] ?? "";
 
 composer();

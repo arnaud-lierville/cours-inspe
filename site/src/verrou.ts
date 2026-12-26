@@ -169,7 +169,7 @@ export async function telechargerDocument(fichier: string): Promise<void> {
 export function chargerImages(zone: HTMLElement): void {
   zone.querySelectorAll<HTMLImageElement>("img[data-chiffre]").forEach(async (img) => {
     try {
-      img.src = await adresseClaire(img.dataset.chiffre!, "image/png");
+      img.src = await adresseClaire(img.dataset.chiffre!, img.dataset.type ?? "image/png");
     } catch {
       toast(ECHEC, true);
     }

@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BookImage,
   BookOpen,
   Check,
   ClipboardList,
@@ -29,11 +30,14 @@ import {
   Users,
   Wrench,
   X,
+  ZoomIn,
   createElement,
   type IconNode,
 } from "lucide";
 
 const ICONES = {
+  bd: BookImage,
+  agrandir: ZoomIn,
   copier: Copy,
   fleche: ArrowRight,
   documentation: BookOpen,

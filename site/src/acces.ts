@@ -16,7 +16,7 @@ let prives: { statut: Statut; contenu: CataloguePrive }[] = [];
 let apercu = false;
 /** Clé de déchiffrement de chaque fichier de prive/. */
 const cles = new Map<string, CryptoKey>();
-const adresses = new Map<string, string>();
+const adresses = new Map<string, Promise<string>>();
 
 export const accesOuvert = () => acces;
 export const enApercu = () => apercu;
@@ -64,6 +64,7 @@ async function ouvrirAvec(cle: CryptoKey): Promise<boolean> {
       for (const d of contenu.documents) {
         cles.set(d.chiffre!, cleNiveau);
         if (d.image) cles.set(d.image, cleNiveau);
+        for (const p of d.bd?.pages ?? []) cles.set(p.image, cleNiveau);
       }
       for (const c of contenu.cours) c.rappel = ouverture.rappels?.[c.id];
       return { statut: n.statut, contenu };
@@ -98,7 +99,7 @@ export async function verrouiller(): Promise<void> {
   prives = [];
   apercu = false;
   cles.clear();
-  adresses.forEach((a) => URL.revokeObjectURL(a));
+  adresses.forEach((a) => void a.then(URL.revokeObjectURL, () => undefined));
   adresses.clear();
   composer();
   await oublier();
@@ -107,11 +108,13 @@ export async function verrouiller(): Promise<void> {
 const oublier = () => memoire((m) => m.delete("cle")).then(() => undefined, () => undefined);
 
 /** Adresse locale d'un fichier déchiffré, valable jusqu'au verrouillage. */
-export async function adresseClaire(nom: string, type: string): Promise<string> {
+export function adresseClaire(nom: string, type: string): Promise<string> {
   const connue = adresses.get(nom);
   if (connue) return connue;
-  const adresse = URL.createObjectURL(new Blob([await lirePrive(nom, cles.get(nom)!)], { type }));
+  const adresse = lirePrive(nom, cles.get(nom)!).then((clair) => URL.createObjectURL(new Blob([clair], { type })));
   adresses.set(nom, adresse);
+  // Un échec n'est pas gardé : la prochaine demande réessaie.
+  adresse.catch(() => adresses.delete(nom));
   return adresse;
 }
 

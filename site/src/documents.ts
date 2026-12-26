@@ -180,7 +180,7 @@ export function afficherDocuments(main: HTMLElement, params: URLSearchParams): v
     const cible = e.target as Element;
     if (cible === panneau || cible.closest("[data-fermer]")) panneau.close();
   });
-  const large = matchMedia("(min-width: 60rem)");
+  const large = matchMedia("(min-width: 64rem)");
   const surLargeur = () => {
     if (!panneau.isConnected) large.removeEventListener("change", surLargeur);
     else if (large.matches && panneau.open) panneau.close();

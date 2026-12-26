@@ -24,6 +24,10 @@ Les collègues voient tout, avec « Non publié » sur ce que les étudiants ne 
 
 La publication s'arrête, et le site en ligne reste comme il est, si le dépôt privé n'a pas pu être lu, si un PDF ou une image manque, si un nom ne suit pas `NIVEAU-TYPE-Titre.pdf`, si un document est présent deux fois, ou si aucun document n'est public.
 
+## Rubrique « BD »
+
+Un document qui a un champ `bd` dans le catalogue paraît aussi dans la rubrique « BD » et se lit en ligne : page entière sur grand écran, case par case sur téléphone. Ses images suivent son statut, chiffrées comme son PDF. L'onglet ne s'affiche que si le visiteur peut voir au moins une BD. Pour en ajouter une, suivre le README du dépôt privé.
+
 ## Chiffrement
 
 GitHub chiffre les documents des deux derniers crans à la publication (AES-256-GCM, clés tirées au hasard à chaque fois, clé de chaque phrase dérivée par PBKDF2) et ne met en ligne que des fichiers `prive/<hasard>.bin`.

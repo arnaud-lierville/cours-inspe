@@ -20,6 +20,29 @@ export interface Cours {
   rappel?: string;
 }
 
+/** Position et taille d’une case, en % de la page : [gauche, haut, largeur, hauteur]. */
+export type Case = [number, number, number, number];
+
+export interface PageBd {
+  /** Image webp de la page ; nom du fichier chiffré si le document l’est. */
+  image: string;
+  largeur: number;
+  hauteur: number;
+  cases: Case[];
+}
+
+/** Ce qu’il faut pour lire une bande dessinée en ligne. */
+export interface Bd {
+  titre: string;
+  classe: string;
+  resume: string;
+  /** Fichier de la situation de classe racontée. */
+  situation?: string;
+  /** Numéro de la case de la première page montrée sur la carte. */
+  vignette: number;
+  pages: PageBd[];
+}
+
 export interface Document {
   /** NIVEAU-TYPE-Titre.pdf : le niveau et le type en sont déduits. */
   fichier: string;
@@ -33,6 +56,7 @@ export interface Document {
   /** Image d’une carte mentale, affichée sur la page du cours ; chiffrée comme le document. */
   image?: string;
   imageAlt?: string;
+  bd?: Bd;
   /** Nom du fichier chiffré, dans prive/. */
   chiffre?: string;
 }

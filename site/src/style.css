@@ -962,24 +962,24 @@ h2 > .pastille {
   padding: 1rem 1.25rem;
 }
 
-.carte-cours h3 {
+.carte-cours :is(h2, h3) {
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.carte-cours h3 a {
+.carte-cours :is(h2, h3) a {
   color: var(--encre);
   text-decoration: none;
 }
 
-.carte-cours h3 a::after {
+.carte-cours :is(h2, h3) a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.carte-cours h3 a:focus-visible {
+.carte-cours :is(h2, h3) a:focus-visible {
   outline: none;
 }
 
@@ -993,7 +993,7 @@ h2 > .pastille {
   text-decoration: underline;
 }
 
-.carte-cours h3 + p {
+.carte-cours :is(h2, h3) + p {
   margin: 0.25rem 0 1rem;
   color: var(--gris);
 }
@@ -1158,6 +1158,77 @@ h2 > .pastille {
 .vide p:first-of-type {
   color: var(--encre);
   font-weight: 550;
+}
+
+/* Bandes dessinées */
+
+.visuel-bd {
+  height: auto;
+  aspect-ratio: 7 / 5;
+  padding: 0.6rem;
+}
+
+.case-bd {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.case-bd img {
+  position: absolute;
+  max-width: none;
+}
+
+.classe {
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: var(--blanc);
+  font-size: 0.8125rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.actions .bouton {
+  margin: 0;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: none;
+}
+
+.document-bd {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin-bottom: -0.5rem;
+  font-size: 0.9375rem;
+}
+
+.planches {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.planche-page img {
+  width: 100%;
+  border: 1px solid var(--trait);
+  background: var(--blanc);
+}
+
+.planche-cases {
+  display: none;
 }
 
 /* Pages */
@@ -1576,7 +1647,7 @@ body:has(dialog[open]) {
   }
 }
 
-@media (max-width: 59.99rem) {
+@media (max-width: 63.99rem) {
   #entete {
     gap: 0.75rem;
   }
@@ -1642,7 +1713,7 @@ body:has(dialog[open]) {
   }
 
   #navigation a {
-    flex: 1;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.15rem;
     min-height: 0;
@@ -1672,7 +1743,7 @@ body:has(dialog[open]) {
   }
 
   #navigation [aria-current]::after {
-    inset: 0 1.25rem auto;
+    inset: 0 0.75rem auto;
     border-radius: 0 0 3px 3px;
   }
 
@@ -1783,10 +1854,70 @@ body:has(dialog[open]) {
   }
 }
 
-@media (max-width: 26rem), (min-width: 44rem) and (max-width: 48rem) {
+@media (max-width: 36rem) {
+  /* Une page A4 serait illisible : ses cases s'empilent, sur toute la largeur. */
+  .planche-page {
+    display: none;
+  }
+
+  .planche-cases {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 -0.75rem;
+  }
+
+  .planche-cases h2 {
+    margin-left: 0.75rem;
+    color: var(--gris);
+    font-size: 0.875rem;
+  }
+
+  .grande {
+    position: relative;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .grande button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .grande button[aria-pressed="true"] {
+    width: 190%;
+  }
+
+  .grande > .icone {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 0.4rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .grande button[aria-pressed="true"] + .icone {
+    display: none;
+  }
+}
+
+@media (max-width: 26rem), (min-width: 44rem) and (max-width: 52rem) {
   /* La vue enseignant a trois boutons à loger à côté du nom. */
   .marque:has(~ #outils-enseignant:not(:empty)) small {
     display: none;
+  }
+}
+
+@media (min-width: 44rem) and (max-width: 48rem) {
+  #navigation a {
+    padding: 0 0.45rem;
   }
 }
 
