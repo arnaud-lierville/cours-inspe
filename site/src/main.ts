@@ -5,9 +5,10 @@ import { pageAccueil } from "./accueil";
 import { agrandirCase, pageBd, pageBds } from "./bd";
 import { pageCalendrier } from "./calendrier";
 import { copierLien } from "./composants";
-import { STATUTS, adresseBd, bandesDessinees, cours, statutsVisibles, zoneProtegee } from "./donnees";
+import { STATUTS, adresseBd, adresseLecture, bandesDessinees, cours, documents, statutsVisibles, zoneProtegee } from "./donnees";
 import { afficherDocuments } from "./documents";
 import { icone } from "./icones";
+import { lire, pageDocument, pageIntrouvable } from "./lecteur";
 import { allerRubrique, pageCours, pageOfficiel, pageOutils } from "./pages";
 import { afficherStatuts } from "./statuts";
 import type { Statut } from "./types";
@@ -34,7 +35,12 @@ function actualiserVue(): void {
   document.querySelector<HTMLElement>('[data-page="bd"]')!.hidden = !bandesDessinees().length;
 }
 
-function afficher(premier = false): void {
+let quitter: (() => void) | undefined;
+
+/** `hauteur` : où remettre l'écran, quand on revient à une page déjà lue. */
+function afficher(premier = false, hauteur?: number): void {
+  quitter?.();
+  quitter = undefined;
   const [chemin = "", requete = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const [page, id, rubrique] = chemin.split("/");
   const c = page === "cours" ? cours.find((x) => x.id === id) : undefined;
@@ -54,6 +60,11 @@ function afficher(premier = false): void {
     titre = bd ? bd.bd!.titre : "BD";
     main.innerHTML = bd ? pageBd(bd) : pageBds(bds);
     chargerImages(main);
+  } else if (page === "doc") {
+    const d = documents.find((x) => adresseLecture(x) === `#/doc/${id}`);
+    titre = d ? d.titre : "Document introuvable";
+    main.innerHTML = d ? pageDocument(d) : pageIntrouvable();
+    if (d) quitter = lire(main, d);
   } else if (page === "calendrier") {
     actif = "calendrier";
     titre = "Calendrier";
@@ -80,14 +91,14 @@ function afficher(premier = false): void {
 
   document.title = titre ? `${titre} - ${NOM_SITE}` : NOM_SITE;
   document.querySelectorAll<HTMLElement>("[data-page]").forEach((e) => {
-    if (e.dataset.page === actif) e.setAttribute("aria-current", c || bd ? "true" : "page");
+    if (e.dataset.page === actif) e.setAttribute("aria-current", c || bd || page === "doc" ? "true" : "page");
     else e.removeAttribute("aria-current");
   });
   if (!premier) {
-    scrollTo(0, 0);
     main.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    scrollTo({ top: hauteur ?? 0, behavior: "instant" });
   }
-  if (c && rubrique) allerRubrique(rubrique, "instant");
+  if (c && rubrique && hauteur === undefined) allerRubrique(rubrique, "instant");
 }
 
 document.addEventListener("click", (e) => {
@@ -122,5 +133,20 @@ if (verrou)
     afficher();
   });
 actualiserVue();
-addEventListener("hashchange", () => afficher());
+
+// Un lien ouvre une page en haut ; « Précédent » et le retour au cours la rendent où on l'avait laissée.
+history.scrollRestoration = "manual";
+const hauteurs = new Map<string, number>();
+const cleDe = (adresse: string) => new URL(adresse).hash.replace(/^(#\/cours\/[^/?]+)\/[^?]*/, "$1");
+let nouvelle = false;
+document.addEventListener("click", (e) => {
+  const lien = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#/"]');
+  if (!lien || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  nouvelle = lien.hash !== location.hash && !("retour" in lien.dataset);
+});
+addEventListener("hashchange", (e) => {
+  hauteurs.set(cleDe(e.oldURL), scrollY);
+  afficher(false, nouvelle ? undefined : hauteurs.get(cleDe(e.newURL)));
+  nouvelle = false;
+});
 afficher(true);

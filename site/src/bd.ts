@@ -1,5 +1,5 @@
 /** Rubrique « BD » : une carte par bande dessinée, et la lecture en ligne. */
-import { lienDocument, repereStatut } from "./composants";
+import { lienDocument, lienPdf, repereStatut } from "./composants";
 import { NIVEAUX, adresseBd, cours, documents, niveauDe } from "./donnees";
 import { icone } from "./icones";
 import { pluriel, t, url } from "./texte";
@@ -65,7 +65,7 @@ export function pageBd(d: Document): string {
       <p>${t(bd.resume)}</p>
       ${repereStatut(d)}
       <div class="actions">
-        ${lienDocument(d, `${icone("fiche")}Ouvrir le PDF`, "bouton")}
+        ${lienPdf(d, `${icone("externe")}Ouvrir le PDF`, "bouton")}
         ${situation ? lienDocument(situation, `${icone("situation")}La situation de classe`, "bouton") : ""}
         ${c ? `<a class="bouton" href="#/cours/${c.id}">${icone("cours")}Le cours : ${t(c.titre)} (${NIVEAUX[c.niveau]})</a>` : ""}
         ${d.chiffre ? "" : `<button type="button" class="bouton" data-copier="${adresseBd(d)}">${icone("lien")}Copier le lien</button>`}

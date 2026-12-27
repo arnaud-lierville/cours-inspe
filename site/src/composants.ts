@@ -2,6 +2,7 @@ import {
   STATUTS,
   TYPES,
   adresseBd,
+  adresseLecture,
   adressePdf,
   bdDe,
   estCorrige,
@@ -15,8 +16,11 @@ import { icone } from "./icones";
 import { lienExterne, pluriel, poids, t, url } from "./texte";
 import type { Carte, Document, Statut } from "./types";
 
-/** Un document protégé s'ouvre par un bouton : le navigateur doit d'abord le déchiffrer. */
 export const lienDocument = (d: Document, contenu: string, classe = ""): string =>
+  `<a class="${classe}" href="${adresseLecture(d)}">${contenu}</a>`;
+
+/** Le PDF lui-même, dans un autre onglet. Protégé, il s'ouvre par un bouton : le navigateur doit d'abord le déchiffrer. */
+export const lienPdf = (d: Document, contenu: string, classe = ""): string =>
   d.chiffre
     ? `<button type="button" class="${classe}" data-ouvrir="${t(d.fichier)}">${contenu}</button>`
     : `<a class="${classe}" href="${url(adressePdf(d))}" target="_blank" rel="noopener">${contenu}</a>`;
@@ -41,7 +45,7 @@ export function carteDocument(d: Document): string {
   const bd = bdDe(d);
   const actions = d.chiffre
     ? `<button type="button" class="bouton-icone" data-telecharger="${t(d.fichier)}" aria-label="Télécharger : ${t(d.titre)}" title="Télécharger">${icone("telecharger")}</button>`
-    : `<button type="button" class="bouton-icone" data-copier="${pdf}" aria-label="Copier le lien : ${t(d.titre)}" title="Copier le lien">${icone("lien")}</button>
+    : `<button type="button" class="bouton-icone" data-copier="${adresseLecture(d)}" aria-label="Copier le lien : ${t(d.titre)}" title="Copier le lien">${icone("lien")}</button>
       <a class="bouton-icone" href="${pdf}" download aria-label="Télécharger : ${t(d.titre)}" title="Télécharger">${icone("telecharger")}</a>`;
   return `<li class="document${statutsVisibles ? ` document-${d.statut}` : ""}" data-niveau="${niveau}">
     <div class="document-texte">
@@ -49,7 +53,7 @@ export function carteDocument(d: Document): string {
       <h3>${lienDocument(d, t(titreCourt(d)), "document-lien")}</h3>
       <p class="document-detail">${t(d.detail)}</p>
       ${repereStatut(d)}
-      ${bd ? `<a class="document-bd" href="${adresseBd(bd)}">${icone("bd")}${bd === d ? "Lire en ligne" : "Lire la BD"}</a>` : ""}
+      ${bd && bd !== d ? `<a class="document-bd" href="${adresseBd(bd)}">${icone("bd")}Lire la BD</a>` : ""}
     </div>
     <div class="document-pied">
       <span class="niveau">${niveau}</span>

@@ -78,7 +78,12 @@ export const adressePdf = (d: Document) => `documents/${d.fichier}`;
 export const bandesDessinees = () => documents.filter((d) => d.bd);
 /** La BD d’un document : lui-même, ou celle qui raconte cette situation. */
 export const bdDe = (d: Document) => documents.find((x) => x.bd && (x === d || x.bd.situation === d.fichier));
-export const adresseBd = (d: Document) => `#/bd/${d.fichier.replace(/\.pdf$/, "")}`;
+const nomCourt = (d: Document) => d.fichier.replace(/\.pdf$/, "");
+export const adresseBd = (d: Document) => `#/bd/${nomCourt(d)}`;
+/** Où lire le document dans le site : une BD a sa propre page. */
+export const adresseLecture = (d: Document) => (d.bd ? adresseBd(d) : `#/doc/${nomCourt(d)}`);
+export const corrigeDe = (d: Document) => documents.find((x) => x.fichier === `${nomCourt(d)}-corrige.pdf`);
+export const enonceDe = (d: Document) => documents.find((x) => corrigeDe(x) === d);
 
 export const ressourcesDe = (id: string) => catalogue.ressources[id] ?? ressourcesPrivees[id] ?? "";
 

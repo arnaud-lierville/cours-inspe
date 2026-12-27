@@ -68,7 +68,7 @@ export function pageCours(c: Cours, choix: Statut | null): string {
       carte
         ? `<figure class="carte-mentale">
       ${image ? lienDocument(carte, image, "carte-image") : ""}
-      <figcaption>${lienDocument(carte, `${icone("carte")}Ouvrir la carte mentale à imprimer`, "carte-lien")}${repereStatut(carte)}</figcaption>
+      <figcaption>${lienDocument(carte, `${icone("carte")}Agrandir ou imprimer la carte mentale`, "carte-lien")}${repereStatut(carte)}</figcaption>
     </figure>`
         : ""
     }

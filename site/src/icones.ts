@@ -32,6 +32,7 @@ import {
   Wrench,
   X,
   ZoomIn,
+  ZoomOut,
   createElement,
   type IconNode,
 } from "lucide";
@@ -40,6 +41,7 @@ const ICONES = {
   bd: BookImage,
   calendrier: CalendarDays,
   agrandir: ZoomIn,
+  reduire: ZoomOut,
   copier: Copy,
   fleche: ArrowRight,
   documentation: BookOpen,

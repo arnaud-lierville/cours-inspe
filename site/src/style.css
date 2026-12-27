@@ -1378,7 +1378,7 @@ h2 > .pastille {
   margin-top: 1rem;
 }
 
-.actions .bouton {
+.page-tete .actions .bouton {
   margin: 0;
   color: var(--accent);
   text-align: left;
@@ -1412,6 +1412,160 @@ h2 > .pastille {
 
 .planche-cases {
   display: none;
+}
+
+/* Lecture d'un document : ses pages défilent avec le site, sans barre de défilement à elles. */
+
+main:has(.lecteur) {
+  max-width: none;
+}
+
+main:has(.lecteur) .page {
+  max-width: var(--largeur);
+  margin: 0 auto;
+}
+
+.lecteur {
+  --zoom: 1;
+  container-type: inline-size;
+  display: grid;
+  justify-content: safe center;
+  gap: 1rem;
+  margin: 0 -1rem;
+  padding: 0 1rem 4.5rem;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  /* Le geste vers la gauche ne doit pas faire quitter la page. */
+  overscroll-behavior-x: contain;
+}
+
+.lecteur::-webkit-scrollbar {
+  display: none;
+}
+
+.lecteur:focus-visible {
+  outline-offset: -3px;
+}
+
+.lecteur-attente {
+  padding: 3rem 1rem;
+  color: var(--gris);
+  text-align: center;
+}
+
+.feuille {
+  position: relative;
+  justify-self: center;
+  width: calc(min(100cqw, 56rem) * var(--zoom));
+  overflow: hidden;
+  background: var(--blanc);
+  box-shadow: 0 0 0 1px var(--trait);
+}
+
+.feuille-paysage {
+  width: calc(min(100cqw, var(--largeur)) * var(--zoom));
+}
+
+.feuille canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.feuille-texte {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+}
+
+.feuille-texte :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+}
+
+.feuille-texte > :not(.markedContent),
+.feuille-texte .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.feuille-texte .markedContent {
+  display: contents;
+}
+
+.feuille-texte ::selection {
+  background: color-mix(in srgb, var(--bleu) 30%, transparent);
+}
+
+.feuille-lien {
+  position: absolute;
+}
+
+.feuille-lien:hover {
+  background: color-mix(in srgb, var(--bleu) 12%, transparent);
+}
+
+.deborde {
+  cursor: grab;
+}
+
+.deborde:active {
+  cursor: grabbing;
+}
+
+.deborde .feuille-texte {
+  pointer-events: none;
+}
+
+.zoom {
+  position: fixed;
+  bottom: calc(1rem + var(--barre));
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  padding: 0.2rem;
+  border: 1px solid #b9c3ce;
+  border-radius: 2rem;
+  background: var(--blanc);
+  box-shadow: 0 0.25rem 1rem rgb(27 36 48 / 0.16);
+  translate: -50% 0;
+}
+
+.zoom .bouton-icone {
+  border-radius: 50%;
+}
+
+.zoom .bouton-icone:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.zoom output {
+  min-width: 3.5rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+body:has(.zoom) #toast {
+  bottom: calc(5rem + var(--barre));
 }
 
 /* Pages */
@@ -2055,6 +2209,17 @@ body:has(dialog[open]) {
 
   .seance-type {
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 44rem) {
+  .lecteur {
+    padding-inline: 0.25rem;
+  }
+
+  /* Le titre suit juste dessous. */
+  main:has(.lecteur) .fil :is([aria-current], a + .icone:nth-last-child(2)) {
+    display: none;
   }
 }
 

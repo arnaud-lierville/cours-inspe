@@ -28,6 +28,10 @@ La publication s'arrête, et le site en ligne reste comme il est, si le dépôt 
 
 `contenu/calendrier.json` : une ligne par séance, deux lignes quand deux groupes de TP se suivent. `cours` liste les identifiants des cours traités : la séance y mène, et ses dates s'affichent dans le cours, si le visiteur voit ce cours. « Prochaine séance », sur l'accueil et la page, suit l'heure de Paris. Le total des heures, calculé, ne s'affiche que dans la vue enseignant.
 
+## Lecture des documents
+
+Un document s'ouvre dans le site (`#/doc/<nom sans .pdf>`) : pdf.js dessine ses pages à la suite, dans la page elle-même, sans cadre ni barre de défilement à part. Rien à préparer : déposer le PDF suffit. Un document protégé est déchiffré puis lu de la même façon. « Le corrigé » et « L'énoncé » se relient par le nom (`-corrige`), et n'apparaissent que si le visiteur y a accès. pdf.js (Mozilla, licence Apache 2.0) n'est chargé qu'à la première lecture.
+
 ## Rubrique « BD »
 
 Un document qui a un champ `bd` dans le catalogue paraît aussi dans la rubrique « BD » et se lit en ligne : page entière sur grand écran, case par case sur téléphone. Ses images suivent son statut, chiffrées comme son PDF. L'onglet ne s'affiche que si le visiteur peut voir au moins une BD. Pour en ajouter une, suivre le README du dépôt privé.
