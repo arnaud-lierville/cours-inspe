@@ -3,7 +3,7 @@
 Application web statique (Vite, TypeScript, CSS), publiée avec GitHub Pages par `.github/workflows/site.yml`.
 
 - Les documents, leur catalogue, les ressources et le dessin d'accueil de chaque cours sont dans le dépôt privé `cours-inspe-prive`, lu au moment de publier. Aucun n'est ici.
-- `contenu/outils.json` et `contenu/officiel.json` : les deux autres pages. Changer `miseAJour` à chaque modification. Leurs images sont dans `contenu/images/`.
+- `contenu/outils.json` et `contenu/officiel.json` : les pages « Outils » et « Ressources officielles ». Changer `miseAJour` à chaque modification. Leurs images sont dans `contenu/images/`.
 
 ## Trois crans
 
@@ -23,6 +23,10 @@ Les collègues voient tout, avec « Non publié » sur ce que les étudiants ne 
 - La page « Statuts » (vue enseignant) prépare une commande à coller dans le projet Claude : `Changer les statuts :`, puis une ligne `- fichier.pdf : statut actuel → nouveau statut` par document. Avant de l'appliquer, vérifier que le statut actuel est toujours le bon.
 
 La publication s'arrête, et le site en ligne reste comme il est, si le dépôt privé n'a pas pu être lu, si un PDF ou une image manque, si un nom ne suit pas `NIVEAU-TYPE-Titre.pdf`, si un document est présent deux fois, ou si aucun document n'est public.
+
+## Calendrier
+
+`contenu/calendrier.json` : une ligne par séance, deux lignes quand deux groupes de TP se suivent. `cours` liste les identifiants des cours traités : la séance y mène, et ses dates s'affichent dans le cours, si le visiteur voit ce cours. « Prochaine séance », sur l'accueil et la page, suit l'heure de Paris. Le total des heures, calculé, ne s'affiche que dans la vue enseignant.
 
 ## Rubrique « BD »
 

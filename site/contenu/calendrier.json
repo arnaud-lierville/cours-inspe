@@ -1,0 +1,22 @@
+[
+  {"date": "2027-01-06", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Multiplication (1/2)", "cours": ["multiplication"]},
+  {"date": "2027-01-13", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TD", "theme": "Multiplication (2/2) puis division (1/2)", "cours": ["multiplication", "division"]},
+  {"date": "2027-01-27", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Division (2/2)", "cours": ["division"]},
+  {"date": "2027-02-03", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TP", "groupe": "A", "theme": "Séquence division (1/3)", "cours": ["division"]},
+  {"date": "2027-02-03", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TP", "groupe": "B", "theme": "Séquence division (1/3)", "cours": ["division"]},
+  {"date": "2027-02-10", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TP", "groupe": "A", "theme": "Séquence division (2/3)", "cours": ["division"]},
+  {"date": "2027-02-10", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TP", "groupe": "B", "theme": "Séquence division (2/3)", "cours": ["division"]},
+  {"date": "2027-02-17", "debut": "13:30", "fin": "15:30", "niveau": "L1", "type": "TD", "theme": "Nombres décimaux (1/5)", "cours": ["nombres-decimaux"]},
+  {"date": "2027-03-03", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TP", "groupe": "B", "theme": "Séquence division (3/3)", "cours": ["division"]},
+  {"date": "2027-03-03", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TP", "groupe": "A", "theme": "Séquence division (3/3)", "cours": ["division"]},
+  {"date": "2027-03-10", "debut": "13:30", "fin": "15:30", "niveau": "L1", "type": "TD", "theme": "Nombres décimaux (2/5)", "cours": ["nombres-decimaux"]},
+  {"date": "2027-03-17", "debut": "13:30", "fin": "15:30", "niveau": "L1", "type": "TD", "theme": "Nombres décimaux (3/5)", "cours": ["nombres-decimaux"]},
+  {"date": "2027-03-24", "debut": "13:30", "fin": "15:30", "niveau": "L1", "type": "TD", "theme": "Nombres décimaux (4/5)", "cours": ["nombres-decimaux"]},
+  {"date": "2027-03-24", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Géométrie plane (1/3)", "cours": []},
+  {"date": "2027-03-31", "debut": "13:30", "fin": "15:30", "niveau": "L1", "type": "TD", "theme": "Nombres décimaux (5/5)", "cours": ["nombres-decimaux"]},
+  {"date": "2027-04-07", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TD", "theme": "Géométrie plane (2/3)", "cours": []},
+  {"date": "2027-04-07", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Géométrie plane (3/3)", "cours": []},
+  {"date": "2027-04-14", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Construction du nombre (1/3)", "cours": []},
+  {"date": "2027-04-28", "debut": "13:30", "fin": "15:30", "niveau": "M1", "type": "TD", "theme": "Construction du nombre (2/3)", "cours": []},
+  {"date": "2027-04-28", "debut": "15:45", "fin": "17:45", "niveau": "M1", "type": "TD", "theme": "Construction du nombre (3/3)", "cours": []}
+]

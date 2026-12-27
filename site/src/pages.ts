@@ -1,3 +1,4 @@
+import { datesCours } from "./calendrier";
 import { grilleDocuments, grilleVignettes, lienDocument, repereStatut } from "./composants";
 import { NIVEAUX, STATUTS, TYPES, documents, officiel, outils, ressourcesDe, statutsVisibles, typeDe } from "./donnees";
 import { icone } from "./icones";
@@ -60,6 +61,7 @@ export function pageCours(c: Cours, choix: Statut | null): string {
       <p>${t(c.sousTitre)}</p>
       ${statutsVisibles ? compteurStatuts(c, tous, choix) : ""}
       ${c.prive ? "" : `<button type="button" class="bouton" data-copier="#/cours/${c.id}">${icone("lien")}<span>Copier le lien du cours</span></button>`}
+      ${datesCours(c)}
       ${sommaire(c, sections, ressources !== "", choix)}
     </header>
     ${

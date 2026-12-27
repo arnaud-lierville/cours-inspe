@@ -1,4 +1,5 @@
 /** Page d'accueil : une carte par cours, rangée par niveau. */
+import { prochainesSeances } from "./calendrier";
 import { pastilleNonPublie } from "./composants";
 import { NIVEAUX, cours, documents, nonPublieVisible } from "./donnees";
 import { icone } from "./icones";
@@ -25,6 +26,7 @@ export const pageAccueil = (): string => `
     <p>Cours, situations de classe et activités pour les étudiants de l’Inspé.</p>
     <a class="bouton" href="#/documents">${icone("loupe")}Chercher un document</a>
   </section>
+  ${prochainesSeances(ORDRE)}
   ${ORDRE.map((niveau) => ({ niveau, liste: cours.filter((c) => c.niveau === niveau) }))
     .filter((g) => g.liste.length)
     .map(

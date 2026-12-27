@@ -3,6 +3,7 @@ import "./style.css";
 import { reprendre } from "./acces";
 import { pageAccueil } from "./accueil";
 import { agrandirCase, pageBd, pageBds } from "./bd";
+import { pageCalendrier } from "./calendrier";
 import { copierLien } from "./composants";
 import { STATUTS, adresseBd, bandesDessinees, cours, statutsVisibles, zoneProtegee } from "./donnees";
 import { afficherDocuments } from "./documents";
@@ -16,9 +17,10 @@ const NOM_SITE = "Enseigner les maths à l’école - Inspé";
 const main = document.querySelector<HTMLElement>("main")!;
 
 document.querySelector("#entete")!.innerHTML = `
-  <a class="marque" href="#/">${icone("cours")}<span>Maths à l’école <small>· Inspé</small></span></a>
+  <a class="marque" href="#/" aria-label="Maths à l’école, accueil">${icone("cours")}<span>Maths à l’école <small>· Inspé</small></span></a>
   <nav id="navigation" aria-label="Navigation principale">
     <a href="#/" data-page="cours">${icone("cours")}Cours</a>
+    <a href="#/calendrier" data-page="calendrier">${icone("calendrier")}Calendrier</a>
     <a href="#/documents" data-page="documents">${icone("documents")}Documents</a>
     <a href="#/bd" data-page="bd" hidden>${icone("bd")}BD</a>
     <a href="#/outils" data-page="outils">${icone("outils")}Outils</a>
@@ -52,6 +54,10 @@ function afficher(premier = false): void {
     titre = bd ? bd.bd!.titre : "BD";
     main.innerHTML = bd ? pageBd(bd) : pageBds(bds);
     chargerImages(main);
+  } else if (page === "calendrier") {
+    actif = "calendrier";
+    titre = "Calendrier";
+    main.innerHTML = pageCalendrier(new URLSearchParams(requete).get("niveau"));
   } else if (page === "outils") {
     actif = "outils";
     titre = "Outils";

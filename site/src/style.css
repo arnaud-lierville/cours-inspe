@@ -1012,6 +1012,189 @@ h2 > .pastille {
   color: var(--accent);
 }
 
+/* Calendrier */
+
+.choix-niveau {
+  display: inline-flex;
+  margin-top: 1.25rem;
+  padding: 0.2rem;
+  border: 1px solid #b9c3ce;
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+
+.choix-niveau a {
+  display: grid;
+  place-items: center;
+  min-width: 4rem;
+  min-height: 2.5rem;
+  border-radius: 0.45rem;
+  color: var(--accent);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.choix-niveau a:hover {
+  background: var(--accent-clair);
+}
+
+.choix-niveau a[aria-current] {
+  background: var(--accent);
+  color: var(--blanc);
+}
+
+.seances {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 56rem;
+}
+
+.seance {
+  display: grid;
+  grid-template-columns: 4.5rem 8.5rem 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 1rem 0.7rem 0;
+  border: 1px solid var(--trait);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+
+.seance time {
+  display: grid;
+  justify-items: center;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.seance time strong {
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.seance-horaire {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.seance-type {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.seance h3 {
+  font-size: 1.0625rem;
+}
+
+.seance-cours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.seance-cours a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+.seance-prochaine {
+  border-color: var(--accent);
+  background: var(--accent-clair);
+}
+
+.seance-repere {
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.seance-passee {
+  --accent: var(--gris);
+  background: none;
+  color: var(--gris);
+}
+
+.prochaines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 2.5rem;
+}
+
+.prochaine {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.9rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, white);
+  border-radius: var(--rayon);
+  background: var(--accent-clair);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.prochaine:hover {
+  border-color: var(--accent);
+}
+
+.prochaine > .icone {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--accent);
+}
+
+.prochaine strong {
+  display: block;
+  font-weight: 600;
+}
+
+.prochaine-titre {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.prochaine span {
+  display: block;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.dates > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+}
+
+.dates ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.dates .passee {
+  color: var(--gris);
+  text-decoration: line-through;
+}
+
 /* Documents */
 
 .groupe {
@@ -1647,6 +1830,20 @@ body:has(dialog[open]) {
   }
 }
 
+@media (max-width: 71.99rem) {
+  .long {
+    display: none;
+  }
+
+  .court {
+    display: inline;
+  }
+
+  .outil span {
+    display: none;
+  }
+}
+
 @media (max-width: 63.99rem) {
   #entete {
     gap: 0.75rem;
@@ -1659,18 +1856,6 @@ body:has(dialog[open]) {
   #verrou,
   #outils-enseignant {
     margin: 0;
-  }
-
-  .long {
-    display: none;
-  }
-
-  .court {
-    display: inline;
-  }
-
-  .outil span {
-    display: none;
   }
 
   .statuts .col-type {
@@ -1854,6 +2039,25 @@ body:has(dialog[open]) {
   }
 }
 
+@media (max-width: 44rem) {
+  .seance {
+    grid-template-columns: 3.75rem minmax(0, auto) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .seance time {
+    grid-row: 1 / 3;
+  }
+
+  .seance > div {
+    grid-column: 2 / 4;
+  }
+
+  .seance-type {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 36rem) {
   /* Une page A4 serait illisible : ses cases s'empilent, sur toute la largeur. */
   .planche-page {
@@ -1908,16 +2112,29 @@ body:has(dialog[open]) {
   }
 }
 
-@media (max-width: 26rem), (min-width: 44rem) and (max-width: 52rem) {
-  /* La vue enseignant a trois boutons à loger à côté du nom. */
+/* La vue enseignant a trois boutons à loger à côté du nom. */
+@media (max-width: 26rem) {
   .marque:has(~ #outils-enseignant:not(:empty)) small {
     display: none;
   }
 }
 
-@media (min-width: 44rem) and (max-width: 48rem) {
+@media (min-width: 44.01rem) and (max-width: 58rem) {
+  .marque:has(~ #outils-enseignant:not(:empty)) span {
+    display: none;
+  }
+}
+
+@media (min-width: 44.01rem) and (max-width: 48rem) {
+  .marque small {
+    display: none;
+  }
+}
+
+@media (max-width: 22.49rem) {
   #navigation a {
-    padding: 0 0.45rem;
+    min-width: 0;
+    font-size: 0.75rem;
   }
 }
 

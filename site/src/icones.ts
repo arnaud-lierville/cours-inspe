@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookImage,
   BookOpen,
+  CalendarDays,
   Check,
   ClipboardList,
   Copy,
@@ -37,6 +38,7 @@ import {
 
 const ICONES = {
   bd: BookImage,
+  calendrier: CalendarDays,
   agrandir: ZoomIn,
   copier: Copy,
   fleche: ArrowRight,

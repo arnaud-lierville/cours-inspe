@@ -76,6 +76,21 @@ export interface CataloguePrive {
   ressources: Record<string, string>;
 }
 
+/** Une séance du calendrier ; deux groupes de TP font deux séances. */
+export interface Seance {
+  /** 2027-01-06 */
+  date: string;
+  /** 13:30 */
+  debut: string;
+  fin: string;
+  niveau: Niveau;
+  type: "TD" | "TP";
+  groupe?: string;
+  theme: string;
+  /** Identifiants des cours traités ; vide tant que le cours n’est pas sur le site. */
+  cours: string[];
+}
+
 export interface Carte {
   titre: string;
   detail: string;
