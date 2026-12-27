@@ -119,9 +119,7 @@ function installer(
   const de = new Map<Element, Page>(pages.map((p) => [p.zone, p]));
 
   const dessiner = async (p: Page) => {
-    // Un peu plus fin sur un écran tactile, où l'on agrandit aussi avec les doigts.
-    const finesse = devicePixelRatio * (matchMedia("(pointer: coarse)").matches ? 1.5 : 1);
-    const largeur = Math.round(Math.min(p.zone.clientWidth * finesse, LARGEUR_MAX));
+    const largeur = Math.round(Math.min(p.zone.clientWidth * devicePixelRatio, LARGEUR_MAX));
     if (!largeur || largeur === p.dessinee) return;
     p.tache?.cancel();
     p.dessinee = largeur;
@@ -208,33 +206,120 @@ function installer(
     tailles.disconnect();
     presence.disconnect();
   });
-  installerZoom(zone, barre);
+  installerZoom(zone, barre, signal);
   installerPrise(zone);
 }
 
-function installerZoom(zone: HTMLElement, barre: HTMLElement): void {
+/**
+ * Zoom du document, avec les boutons ou en pinçant (doigts, pavé tactile, Ctrl et molette).
+ * Pincer agrandirait sinon tout le site, et ferait sortir les commandes de l'écran.
+ */
+function installerZoom(zone: HTMLElement, barre: HTMLElement, signal: AbortSignal): void {
   const boutons = [...barre.querySelectorAll<HTMLButtonElement>("[data-zoom]")];
-  let rang = 0;
-  const actualiser = () => {
-    zone.style.setProperty("--zoom", String(ZOOMS[rang]));
-    barre.querySelector("output")!.textContent = `${ZOOMS[rang]! * 100}\u00a0%`;
-    boutons[0]!.disabled = rang === 0;
-    boutons[1]!.disabled = rang === ZOOMS.length - 1;
+  const maximum = ZOOMS.at(-1)!;
+  let zoom = 1;
+  // Si tout le site est déjà agrandi, pincer doit pouvoir le réduire.
+  const vue = window.visualViewport;
+  const siteAgrandi = () => !!vue && vue.scale > 1.01;
+
+  /** L'endroit du document qui se trouve à ce point de l'écran. */
+  const reperer = (x: number, y: number) => {
+    const feuilles = [...zone.querySelectorAll<HTMLElement>(".feuille")];
+    const feuille = feuilles.find((f) => f.getBoundingClientRect().bottom > y) ?? feuilles.at(-1)!;
+    const r = feuille.getBoundingClientRect();
+    return { feuille, x: (x - r.left) / r.width, y: (y - r.top) / r.height };
   };
+  /** Change le zoom en gardant l'endroit repéré sous le point (x, y). */
+  const fixer = (valeur: number, x: number, y: number, repere = reperer(x, y)) => {
+    zoom = Math.min(Math.max(valeur, 1), maximum);
+    zone.style.setProperty("--zoom", String(zoom));
+    barre.querySelector("output")!.textContent = `${Math.round(zoom * 100)}\u00a0%`;
+    boutons[0]!.disabled = zoom === 1;
+    boutons[1]!.disabled = zoom === maximum;
+    const r = repere.feuille.getBoundingClientRect();
+    zone.scrollLeft += r.left + repere.x * r.width - x;
+    // En haut de la page, l'en-tête du document ne bouge pas.
+    if (repere.y > 0) scrollBy({ top: r.top + repere.y * r.height - y, behavior: "instant" });
+  };
+
   barre.addEventListener("click", (e) => {
-    const pas = (e.target as Element).closest<HTMLElement>("[data-zoom]")?.dataset.zoom;
-    if (!pas) return;
-    // Le milieu de l'écran reste au même endroit du document.
-    const milieu = innerHeight / 2;
-    const avant = zone.getBoundingClientRect();
-    const [haut, gauche] = [(milieu - avant.top) / avant.height, (zone.scrollLeft + zone.clientWidth / 2) / zone.scrollWidth];
-    rang = Math.min(Math.max(rang + Number(pas), 0), ZOOMS.length - 1);
-    actualiser();
-    const apres = zone.getBoundingClientRect();
-    if (haut > 0) scrollBy({ top: apres.top + haut * apres.height - milieu, behavior: "instant" });
-    zone.scrollLeft = gauche * zone.scrollWidth - zone.clientWidth / 2;
+    const sens = Number((e.target as Element).closest<HTMLElement>("[data-zoom]")?.dataset.zoom);
+    if (!sens) return;
+    const suivant = sens > 0 ? ZOOMS.find((z) => z > zoom + 0.01) : ZOOMS.findLast((z) => z < zoom - 0.01);
+    fixer(suivant ?? zoom, innerWidth / 2, innerHeight / 2);
   });
-  actualiser();
+
+  // Pavé tactile dans Chrome, Edge et Firefox : une molette avec Ctrl.
+  zone.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey || siteAgrandi()) return;
+      e.preventDefault();
+      const pas = Math.min(Math.max(e.deltaY, -30), 30);
+      fixer(zoom * Math.exp(-pas / 100), e.clientX, e.clientY);
+    },
+    { passive: false },
+  );
+
+  // Pavé tactile dans Safari ; sur iPhone, ces évènements doublent ceux des doigts.
+  if ("GestureEvent" in window && !navigator.maxTouchPoints) {
+    type Geste = MouseEvent & { scale: number };
+    let depart = 1;
+    zone.addEventListener("gesturestart", (e) => {
+      if (siteAgrandi()) return;
+      e.preventDefault();
+      depart = zoom;
+    });
+    zone.addEventListener("gesturechange", (e) => {
+      if (siteAgrandi()) return;
+      e.preventDefault();
+      const { scale, clientX, clientY } = e as Geste;
+      fixer(depart * scale, clientX, clientY);
+    });
+  }
+
+  let pince: { ecart: number; zoom: number; repere: ReturnType<typeof reperer> } | undefined;
+  const mesurer = ([a, b]: TouchList) => ({
+    ecart: Math.hypot(a!.clientX - b!.clientX, a!.clientY - b!.clientY),
+    x: (a!.clientX + b!.clientX) / 2,
+    y: (a!.clientY + b!.clientY) / 2,
+  });
+  zone.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length !== 2 || siteAgrandi()) return;
+      e.preventDefault();
+      const { ecart, x, y } = mesurer(e.touches);
+      pince = { ecart, zoom, repere: reperer(x, y) };
+    },
+    { passive: false },
+  );
+  zone.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!pince || e.touches.length !== 2) return;
+      e.preventDefault();
+      const { ecart, x, y } = mesurer(e.touches);
+      fixer((pince.zoom * ecart) / pince.ecart, x, y, pince.repere);
+    },
+    { passive: false },
+  );
+  for (const nom of ["touchend", "touchcancel"] as const) zone.addEventListener(nom, () => (pince = undefined));
+
+  // Si tout le site a été agrandi, en pinçant hors du document, les commandes suivent l'écran.
+  const suivre = () => {
+    zone.style.touchAction = siteAgrandi() ? "auto" : "";
+    if (!vue || !siteAgrandi()) {
+      barre.style.cssText = "";
+      return;
+    }
+    const x = vue.offsetLeft + vue.width / 2;
+    const y = vue.offsetTop + vue.height - 16 / vue.scale;
+    barre.style.cssText = `left:0;top:0;bottom:auto;translate:none;transform-origin:0 0;transform:translate(${x}px,${y}px) scale(${1 / vue.scale}) translate(-50%,-100%)`;
+  };
+  vue?.addEventListener("resize", suivre, { signal });
+  vue?.addEventListener("scroll", suivre, { signal });
+  suivre();
   barre.hidden = false;
 }
 
