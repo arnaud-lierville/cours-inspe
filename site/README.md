@@ -30,7 +30,7 @@ La publication s'arrête, et le site en ligne reste comme il est, si le dépôt 
 
 ## Lecture des documents
 
-Un document s'ouvre dans le site (`#/doc/<nom sans .pdf>`) : pdf.js dessine ses pages à la suite, dans la page elle-même, sans cadre ni barre de défilement à part. Rien à préparer : déposer le PDF suffit. Un document protégé est déchiffré puis lu de la même façon. « Le corrigé » et « L'énoncé » se relient par le nom (`-corrige`), et n'apparaissent que si le visiteur y a accès. pdf.js (Mozilla, licence Apache 2.0) n'est chargé qu'à la première lecture.
+Un document s'ouvre dans le site (`#/doc/<nom sans .pdf>`) : pdf.js dessine ses pages à la suite, dans la page elle-même, sans cadre ni barre de défilement à part. Rien à préparer : déposer le PDF suffit. Un document protégé est déchiffré puis lu de la même façon. « Le corrigé » et « L'énoncé » se relient par le nom (`-corrige`), et n'apparaissent que si le visiteur y a accès. Dans les listes, la carte de l'énoncé est posée sur celle du corrigé, dont la bande qui dépasse s'ouvre à part ; un corrigé trouvé sans son énoncé garde sa carte. pdf.js (Mozilla, licence Apache 2.0) n'est chargé qu'à la première lecture.
 
 ## Rubrique « BD »
 

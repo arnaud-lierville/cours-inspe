@@ -579,6 +579,21 @@ input:focus-visible + .case {
   height: 1rem;
 }
 
+.etiquettes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.page-tete .etiquettes {
+  margin-bottom: 0.4rem;
+}
+
+.etiquette-corrige {
+  background: var(--type);
+  color: var(--blanc);
+}
+
 .teinte {
   width: 0.7rem;
   height: 0.7rem;
@@ -1321,6 +1336,87 @@ h2 > .pastille {
 
 .document-pied .bouton-icone:last-child {
   margin-right: -0.6rem;
+}
+
+/* L'énoncé posé sur son corrigé, qui dépasse à droite et en bas. */
+.pile {
+  --decalage: 0.75rem;
+  --bande: 2.125rem;
+  position: relative;
+  display: grid;
+  padding: 0 var(--decalage) var(--bande) 0;
+}
+
+.pile .document {
+  z-index: 1;
+}
+
+.pile-corrige {
+  position: absolute;
+  inset: var(--decalage) 0 0 var(--decalage);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--type) 45%, white);
+  border-radius: var(--rayon);
+  background: var(--type-clair);
+  color: var(--type);
+  font-size: 0.8125rem;
+  line-height: calc(var(--bande) - 1px);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pile-corrige.document-prive {
+  border-style: dashed;
+}
+
+.pile-corrige:hover {
+  border-color: var(--type);
+}
+
+.pile-corrige:hover .pile-nom {
+  text-decoration: underline;
+}
+
+.pile-corrige:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--type) 55%, white);
+  outline-offset: 2px;
+}
+
+.pile-nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.hors-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pile-corrige .icone {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pile-corrige .pastille {
+  color: inherit;
+}
+
+.pile-pages {
+  margin-left: auto;
+}
+
+@media (pointer: coarse) {
+  .pile {
+    --bande: 2.75rem;
+  }
 }
 
 .vide {

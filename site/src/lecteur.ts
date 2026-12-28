@@ -5,8 +5,8 @@
 import type { PageViewport, PDFDocumentLoadingTask, PDFPageProxy, RenderTask } from "pdfjs-dist";
 import adresseTravailleur from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { adresseClaire } from "./acces";
-import { lienDocument, lienPdf, repereStatut } from "./composants";
-import { TYPES, adresseLecture, adressePdf, bdDe, adresseBd, corrigeDe, cours, enonceDe, estCorrige, niveauDe, titreCourt, typeDe } from "./donnees";
+import { etiquetteType, lienDocument, lienPdf, repereStatut } from "./composants";
+import { TYPES, adresseLecture, adressePdf, bdDe, adresseBd, corrigeDe, cours, enonceDe, niveauDe, titreCourt, typeDe } from "./donnees";
 import { icone } from "./icones";
 import { pluriel, poids, t, url } from "./texte";
 import type { Document } from "./types";
@@ -35,7 +35,7 @@ export function pageDocument(d: Document): string {
   return `<div class="page" data-niveau="${niveauDe(d)}">
     <header class="page-tete">
       <nav class="fil" aria-label="Fil d’Ariane"><a href="#/">Cours</a>${icone("suite")}${c ? `<a href="#/cours/${c.id}" data-retour>${t(c.titre)}</a>${icone("suite")}` : ""}<span aria-current="page">${t(titreCourt(d))}</span></nav>
-      <p class="surtitre">${type.nom}${estCorrige(d) ? " · corrigé" : ""}</p>
+      <p>${etiquetteType(d)}</p>
       <h1 tabindex="-1">${t(titreCourt(d))}</h1>
       <p>${t(d.detail)}</p>
       ${repereStatut(d)}

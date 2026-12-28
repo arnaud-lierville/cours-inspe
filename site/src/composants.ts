@@ -5,6 +5,8 @@ import {
   adresseLecture,
   adressePdf,
   bdDe,
+  corrigeDe,
+  enonceDe,
   estCorrige,
   niveauDe,
   nonPublieVisible,
@@ -27,7 +29,8 @@ export const lienPdf = (d: Document, contenu: string, classe = ""): string =>
 
 export function etiquetteType(d: Document): string {
   const type = TYPES[typeDe(d)];
-  return `<span class="etiquette" data-famille="${type.famille}">${icone(type.icone)}${type.nom}${estCorrige(d) ? " · corrigé" : ""}</span>`;
+  const corrige = `<span class="etiquette etiquette-corrige" data-famille="${type.famille}">${icone("coche")}Corrigé</span>`;
+  return `<span class="etiquettes"><span class="etiquette" data-famille="${type.famille}">${icone(type.icone)}${type.nom}</span>${estCorrige(d) ? corrige : ""}</span>`;
 }
 
 export const pastilleStatut = (s: Statut): string =>
@@ -39,7 +42,7 @@ export const pastilleNonPublie = (): string => `<span class="pastille">${icone("
 export const repereStatut = (d: Document): string =>
   d.statut === "public" || !nonPublieVisible ? "" : statutsVisibles ? pastilleStatut(d.statut) : pastilleNonPublie();
 
-export function carteDocument(d: Document): string {
+function carteDocument(d: Document, balise: "li" | "div" = "li"): string {
   const niveau = niveauDe(d);
   const pdf = url(adressePdf(d));
   const bd = bdDe(d);
@@ -47,7 +50,7 @@ export function carteDocument(d: Document): string {
     ? `<button type="button" class="bouton-icone" data-telecharger="${t(d.fichier)}" aria-label="Télécharger : ${t(d.titre)}" title="Télécharger">${icone("telecharger")}</button>`
     : `<button type="button" class="bouton-icone" data-copier="${adresseLecture(d)}" aria-label="Copier le lien : ${t(d.titre)}" title="Copier le lien">${icone("lien")}</button>
       <a class="bouton-icone" href="${pdf}" download aria-label="Télécharger : ${t(d.titre)}" title="Télécharger">${icone("telecharger")}</a>`;
-  return `<li class="document${statutsVisibles ? ` document-${d.statut}` : ""}" data-niveau="${niveau}">
+  return `<${balise} class="document${statutsVisibles ? ` document-${d.statut}` : ""}" data-niveau="${niveau}">
     <div class="document-texte">
       ${etiquetteType(d)}
       <h3>${lienDocument(d, t(titreCourt(d)), "document-lien")}</h3>
@@ -60,11 +63,30 @@ export function carteDocument(d: Document): string {
       <span class="document-taille">${pluriel(d.pages, "page")}, ${poids(d.octets)}</span>
       ${actions}
     </div>
-  </li>`;
+  </${balise}>`;
 }
 
-export const grilleDocuments = (liste: Document[]): string =>
-  `<ul class="grille">${liste.map((d) => carteDocument(d)).join("")}</ul>`;
+/** L'énoncé posé sur son corrigé : la carte ouvre l'un, la bande qui dépasse ouvre l'autre. */
+const pileCorrige = (enonce: Document, corrige: Document): string => `<li class="pile">
+    ${carteDocument(enonce, "div")}
+    <a class="pile-corrige${statutsVisibles ? ` document-${corrige.statut}` : ""}" href="${adresseLecture(corrige)}" data-famille="${TYPES[typeDe(corrige)].famille}">
+      <span class="pile-nom">${icone("coche")}Corrigé<span class="hors-ecran"> : ${t(titreCourt(corrige))}</span></span>
+      ${repereStatut(corrige)}
+      <span class="pile-pages">${pluriel(corrige.pages, "page")}</span>
+    </a>
+  </li>`;
+
+/** Un corrigé ne garde sa propre carte que si son énoncé n'est pas dans la liste. */
+export function grilleDocuments(liste: Document[]): string {
+  const presents = new Set(liste);
+  const cartes = liste.map((d) => {
+    const enonce = enonceDe(d);
+    if (enonce && presents.has(enonce)) return "";
+    const corrige = corrigeDe(d);
+    return corrige && presents.has(corrige) ? pileCorrige(d, corrige) : carteDocument(d);
+  });
+  return `<ul class="grille">${cartes.join("")}</ul>`;
+}
 
 export const grilleVignettes = (cartes: Carte[]): string =>
   `<ul class="grille vignettes">${cartes
