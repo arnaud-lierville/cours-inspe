@@ -1445,12 +1445,19 @@ h2 > .pastille {
   height: auto;
   aspect-ratio: 7 / 5;
   padding: 0.6rem;
+  container-type: size;
+}
+
+/* La case entière tient dans un cadre de même taille pour toutes les cartes. */
+.visuel-bd .case-bd {
+  width: min(100cqw, 100cqh * var(--ratio));
 }
 
 .case-bd {
   position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: var(--ratio);
   overflow: hidden;
 }
 

@@ -12,14 +12,15 @@ const image = (d: Document, p: PageBd, alt: string, style = "") =>
 function caseDe(d: Document, p: PageBd, [x, y, l, h]: Case, alt: string): string {
   const pc = (n: number) => `${n.toFixed(2)}%`;
   const cadrage = `width:${pc(1e4 / l)};left:${pc((-100 * x) / l)};top:${pc((-100 * y) / h)}`;
-  return `<span class="case-bd" style="aspect-ratio:${l * p.largeur}/${h * p.hauteur}">${image(d, p, alt, cadrage)}</span>`;
+  return `<span class="case-bd" style="--ratio:${((l * p.largeur) / (h * p.hauteur)).toFixed(4)}">${image(d, p, alt, cadrage)}</span>`;
 }
 
 function carteBd(d: Document): string {
   const bd = d.bd!;
-  const premiere = bd.pages[0]!;
+  const [page, numero] = bd.vignette;
+  const p = bd.pages[page - 1]!;
   return `<li class="carte-cours" data-niveau="${niveauDe(d)}">
-    <div class="visuel visuel-bd" aria-hidden="true">${caseDe(d, premiere, premiere.cases[bd.vignette - 1]!, "")}</div>
+    <div class="visuel visuel-bd" aria-hidden="true">${caseDe(d, p, p.cases[numero - 1]!, "")}</div>
     <div class="carte-cours-texte">
       <h2><a href="${adresseBd(d)}">${t(bd.titre)}</a></h2>
       <p>${t(bd.resume)}</p>

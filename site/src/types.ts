@@ -38,8 +38,8 @@ export interface Bd {
   resume: string;
   /** Fichier de la situation de classe racontée. */
   situation?: string;
-  /** Numéro de la case de la première page montrée sur la carte. */
-  vignette: number;
+  /** La case montrée sur la carte : numéro de page, puis de case. */
+  vignette: [number, number];
   pages: PageBd[];
 }
 

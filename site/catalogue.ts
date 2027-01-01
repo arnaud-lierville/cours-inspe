@@ -66,7 +66,7 @@ function defautBd(dossier: string, bd: Bd, pages: number, fichiers: Set<string>)
   if (bd.pages.some((p) => !p.image.endsWith(".webp") || !existsSync(resolve(dossier, "images", p.image))))
     return "image introuvable";
   if (bd.pages.some((p) => !p.cases.length)) return "page sans case";
-  if (!bd.pages[0]!.cases[bd.vignette - 1]) return "vignette inconnue";
+  if (!bd.pages[bd.vignette[0] - 1]?.cases[bd.vignette[1] - 1]) return "vignette inconnue";
   if (bd.situation && !fichiers.has(bd.situation)) return "situation inconnue";
 }
 
