@@ -32,6 +32,10 @@ La publication s'arrête, et le site en ligne reste comme il est, si le dépôt 
 
 Un document s'ouvre dans le site (`#/doc/<nom sans .pdf>`) : pdf.js dessine ses pages à la suite, dans la page elle-même, sans cadre ni barre de défilement à part. Rien à préparer : déposer le PDF suffit. Un document protégé est déchiffré puis lu de la même façon. « Le corrigé » et « L'énoncé » se relient par le nom (`-corrige`), et n'apparaissent que si le visiteur y a accès. Dans les listes, la carte de l'énoncé est posée sur celle du corrigé, dont la bande qui dépasse s'ouvre à part ; un corrigé trouvé sans son énoncé garde sa carte. pdf.js (Mozilla, licence Apache 2.0) n'est chargé qu'à la première lecture.
 
+## Cartes mentales
+
+Au dépôt privé, l'image d'une carte mentale reste un PNG. La publication la convertit en WebP sans perte (`sharp`, dans `catalogue.ts`), trois fois moins lourd. Dès l'ouverture du site, les cartes que le visiteur peut voir se chargent en arrière-plan, l'une après l'autre (`prechargerCartes`), pour s'afficher sans attente dans les cours.
+
 ## Rubrique « BD »
 
 Un document qui a un champ `bd` dans le catalogue paraît aussi dans la rubrique « BD » et se lit en ligne : page entière sur grand écran, case par case sur téléphone. Ses images suivent son statut, chiffrées comme son PDF. L'onglet ne s'affiche que si le visiteur peut voir au moins une BD. Pour en ajouter une, suivre le README du dépôt privé.

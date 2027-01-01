@@ -166,10 +166,26 @@ export async function telechargerDocument(fichier: string): Promise<void> {
   }
 }
 
+const IMAGE = "image/webp";
+
+/** Télécharge les cartes mentales l'une après l'autre, pour qu'elles soient là à l'ouverture d'un cours. */
+export async function prechargerCartes(): Promise<void> {
+  for (const d of documents.filter((x) => x.image)) {
+    // L'accès a changé entre-temps : un autre appel prend la suite.
+    if (!documents.includes(d)) return;
+    try {
+      if (d.chiffre) await adresseClaire(d.image!, IMAGE);
+      else await fetch(`images/${d.image}`);
+    } catch {
+      // Sans gravité : la carte sera redemandée à l'ouverture du cours.
+    }
+  }
+}
+
 export function chargerImages(zone: HTMLElement): void {
   zone.querySelectorAll<HTMLImageElement>("img[data-chiffre]").forEach(async (img) => {
     try {
-      img.src = await adresseClaire(img.dataset.chiffre!, img.dataset.type ?? "image/png");
+      img.src = await adresseClaire(img.dataset.chiffre!, IMAGE);
     } catch {
       toast(ECHEC, true);
     }

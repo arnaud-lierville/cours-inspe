@@ -6,7 +6,7 @@ import { pluriel, t, url } from "./texte";
 import type { Case, Document, PageBd } from "./types";
 
 const image = (d: Document, p: PageBd, alt: string, style = "") =>
-  `<img ${d.chiffre ? `data-type="image/webp" data-chiffre="${url(p.image)}"` : `src="images/${url(p.image)}"`} alt="${t(alt)}" width="${p.largeur}" height="${p.hauteur}"${style && ` style="${style}"`}>`;
+  `<img ${d.chiffre ? `data-chiffre="${url(p.image)}"` : `src="images/${url(p.image)}"`} alt="${t(alt)}" width="${p.largeur}" height="${p.hauteur}"${style && ` style="${style}"`}>`;
 
 /** Une case, découpée dans l'image de sa page. */
 function caseDe(d: Document, p: PageBd, [x, y, l, h]: Case, alt: string): string {

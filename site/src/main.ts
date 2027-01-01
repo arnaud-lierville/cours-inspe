@@ -12,7 +12,7 @@ import { lire, pageDocument, pageIntrouvable } from "./lecteur";
 import { allerRubrique, pageCours, pageOfficiel, pageOutils } from "./pages";
 import { afficherStatuts } from "./statuts";
 import type { Statut } from "./types";
-import { afficherVue, chargerImages, installerVerrou, ouvrirDocument, telechargerDocument } from "./verrou";
+import { afficherVue, chargerImages, installerVerrou, ouvrirDocument, prechargerCartes, telechargerDocument } from "./verrou";
 
 const NOM_SITE = "Enseigner les maths à l’école - Inspé";
 const main = document.querySelector<HTMLElement>("main")!;
@@ -131,6 +131,7 @@ if (verrou)
   installerVerrou(verrou, () => {
     actualiserVue();
     afficher();
+    void prechargerCartes();
   });
 actualiserVue();
 
@@ -150,3 +151,4 @@ addEventListener("hashchange", (e) => {
   nouvelle = false;
 });
 afficher(true);
+void prechargerCartes();

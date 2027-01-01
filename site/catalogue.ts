@@ -10,6 +10,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
+import sharp from "sharp";
 import type { Plugin } from "vite";
 import {
   ITERATIONS,
@@ -44,6 +45,11 @@ const TYPES_MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": 
 
 const lire = (chemin: string) => JSON.parse(readFileSync(chemin, "utf8"));
 const octets = (chemin: string) => new Uint8Array(readFileSync(chemin));
+
+/** Les cartes mentales, des PNG au dépôt privé, sont publiées en WebP : mêmes pixels, trois fois moins lourd. */
+const nomCarte = (image: string) => image.replace(/\.png$/, ".webp");
+const carteWebp = async (dossier: string, image: string) =>
+  new Uint8Array(await sharp(resolve(dossier, "images", image)).webp({ lossless: true, effort: 6 }).toBuffer());
 
 /** Le dépôt privé, ou une erreur : sans lui, rien ne doit être publié. */
 function trouverOriginaux(): string {
@@ -128,6 +134,7 @@ function cataloguePublic(dossier: string, source: Source): Omit<Catalogue, "prot
     ressources,
     documents: publics.map(({ publicationDemandee, ...d }) => ({
       ...d,
+      ...(d.image && { image: nomCarte(d.image) }),
       ...(d.bd && { bd: bdPublique(d.bd) }),
       octets: statSync(resolve(dossier, "documents", d.fichier)).size,
     })),
@@ -165,7 +172,7 @@ async function chiffrerPrives(dossier: string, source: Source): Promise<Map<stri
     for (const d of source.documents.filter((x) => x.statut === statut)) {
       const pdf = octets(resolve(dossier, "documents", d.fichier));
       const deposerImage = (nom: string) => deposer(cle, octets(resolve(dossier, "images", nom)));
-      const image = d.image && (await deposerImage(d.image));
+      const image = d.image && (await deposer(cle, await carteWebp(dossier, d.image)));
       const bd = d.bd && {
         ...d.bd,
         pages: await Promise.all(d.bd.pages.map(async (p) => ({ ...p, image: await deposerImage(p.image) }))),
@@ -221,8 +228,8 @@ export function catalogue(): Plugin {
         this.emitFile({ type: "asset", fileName, source: contenu });
       for (const d of source.documents.filter((x) => x.statut === "public")) {
         deposer(`documents/${d.fichier}`, octets(resolve(dossier, "documents", d.fichier)));
-        for (const nom of [d.image, ...(d.bd?.pages ?? []).map((p) => p.image)])
-          if (nom) deposer(`images/${nom}`, octets(resolve(dossier, "images", nom)));
+        if (d.image) deposer(`images/${nomCarte(d.image)}`, await carteWebp(dossier, d.image));
+        for (const { image } of d.bd?.pages ?? []) deposer(`images/${image}`, octets(resolve(dossier, "images", image)));
       }
       for (const nom of imagesDesPages()) deposer(`images/${nom}`, octets(resolve(CONTENU, "images", nom)));
       for (const [nom, contenu] of await chiffrerPrives(dossier, source)) deposer(`prive/${nom}`, contenu);
@@ -232,7 +239,9 @@ export function catalogue(): Plugin {
         const m = /^\/(documents|images)\/([^/?]+)/.exec(req.url ?? "");
         if (!m) return suite();
         const nom = basename(decodeURIComponent(m[2]!));
-        const chemin = [resolve(dossier, m[1]!, nom), resolve(CONTENU, m[1]!, nom)].find((c) => existsSync(c));
+        const chemin = [nom, nom.replace(/\.webp$/, ".png")]
+          .flatMap((n) => [resolve(dossier, m[1]!, n), resolve(CONTENU, m[1]!, n)])
+          .find((c) => existsSync(c));
         if (!chemin) return suite();
         res.setHeader("Content-Type", TYPES_MIME[extname(chemin)] ?? "application/octet-stream");
         res.end(readFileSync(chemin));
